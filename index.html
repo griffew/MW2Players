@@ -4,41 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Player Database</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Crypto-JS for GUID hashing -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
     <style>
+        /* Design tokens and theme variables */
         :root {
-            /* REBUG CFW Theme Variables */
-            --bg-base: #050505; 
-            --bg-panel: #111111; 
-            --bg-hover: #1a1a1a;
-            --accent: #d30000; 
-            --accent-glow: rgba(211, 0, 0, 0.4);
-            --accent-hover: #ff1a1a;
-            --text-main: #f5f5f5;
-            --text-muted: #7a7a7a;
-            --border: #222222;
-            --radius: 6px; 
-            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --bg-base: #060608;
+            --bg-panel: #0e0e12;
+            --bg-hover: #18181f;
+            --text-main: #f4f4f5;
+            --text-muted: #9494a3;
+            --border: #24242e;
+            --accent: #d30000;
+            --accent-hover: #ef1111;
+            --accent-glow: rgba(211, 0, 0, 0.35);
+            --radius: 6px;
+            --transition: all 0.2s ease;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-base); 
-            color: var(--text-main); 
-            padding: 20px; 
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            padding: 20px;
             line-height: 1.5;
             position: relative;
             z-index: 1;
         }
 
-        /* REBUG Ambient Background Glow */
+        /* Subtle ambient glow */
         body::before {
             content: '';
             position: fixed;
@@ -48,7 +47,7 @@
             pointer-events: none;
         }
 
-        /* Scrollbar */
+        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-base); border-left: 1px solid var(--border); }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
@@ -57,83 +56,132 @@
         .container { max-width: 1300px; margin: 0 auto; }
 
         .header { margin-bottom: 40px; text-align: center; }
-        .header h1 { 
-            font-size: 42px; 
-            font-weight: 800; 
-            color: #fff; 
-            letter-spacing: 2px; 
+        .header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 2px;
             text-transform: uppercase;
-            text-shadow: 0 0 25px rgba(211, 0, 0, 0.5); 
-            margin-bottom: 8px; 
+            text-shadow: 0 0 25px rgba(211, 0, 0, 0.5);
+            margin-bottom: 8px;
             font-family: 'JetBrains Mono', monospace;
         }
         .header h1 span { color: var(--accent); }
         .header p { color: var(--text-muted); font-size: 14px; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
 
-        /* Floating Pill Navigation Tabs */
+        /* Top-level navigation tabs */
         .tab-wrapper { display: flex; justify-content: center; margin-bottom: 35px; }
-        .tab-container { 
-            display: inline-flex; 
-            background: #0a0a0a; 
-            padding: 6px; 
-            border-radius: 8px; 
-            border: 1px solid var(--border); 
-            gap: 5px; 
-            overflow-x: auto; 
+        .tab-container {
+            display: inline-flex;
+            background: #0a0a0a;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            gap: 5px;
+            overflow-x: auto;
             max-width: 100%;
             box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-            -webkit-overflow-scrolling: touch; 
+            -webkit-overflow-scrolling: touch;
         }
-        .tab-btn { 
-            background: transparent; 
-            color: var(--text-muted); 
-            border: none; 
-            padding: 12px 24px; 
-            font-size: 13px; 
-            cursor: pointer; 
-            font-weight: 700; 
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 12px 24px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
-            transition: var(--transition); 
-            border-radius: 4px; 
-            display: flex; 
-            align-items: center; 
-            gap: 8px; 
-            white-space: nowrap; 
+            transition: var(--transition);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
         }
         .tab-btn:hover { color: var(--text-main); background-color: var(--bg-hover); }
         .tab-btn.active { color: #fff; background-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
-        
+
         .admin-nav-item.active { background-color: #990000 !important; box-shadow: 0 0 15px rgba(153, 0, 0, 0.6) !important; }
 
-        /* View Sections */
+        /* View sections */
         .view-section { display: none; animation: fadeIn 0.3s ease-out forwards; opacity: 0; transform: translateY(10px); }
         .view-section.active { display: block; opacity: 1; transform: translateY(0); }
         @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
 
-        /* Sub-Tabs for Network Matches */
-        .sub-tab-wrapper { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
-        .sub-tab-btn { background: transparent; color: var(--text-muted); border: none; padding: 12px 20px; font-size: 13px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; transition: var(--transition); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 8px; }
-        .sub-tab-btn:hover { color: var(--text-main); }
-        .sub-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-        
-        .sub-view-section { display: none; animation: fadeIn 0.3s ease-out forwards; }
-        .sub-view-section.active { display: block; }
+        /* Sub-navigation bar */
+        .sub-tab-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: var(--bg-panel);
+            padding: 0 15px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+        .sub-tab-group {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sub-tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 14px 20px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .sub-tab-btn:hover { color: var(--text-main); background-color: rgba(255, 255, 255, 0.02); transform: none; }
+        .sub-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background-color: rgba(211, 0, 0, 0.05); }
+        .sub-tab-count {
+            background-color: #1f1f24;
+            color: #a1a1aa;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid #333;
+            transition: var(--transition);
+        }
+        .sub-tab-btn.active .sub-tab-count {
+            background-color: #330000;
+            color: #ff9999;
+            border-color: #660000;
+        }
 
-        /* Stats Dashboard */
+        .db-sub-view, .manage-sub-view { display: none; animation: fadeIn 0.3s ease-out forwards; }
+        .db-sub-view.active, .manage-sub-view.active { display: block; }
+
+        /* Statistics cards */
         .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
         .stat-card { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 25px 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: var(--transition); }
         .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
         .stat-value { font-size: 32px; font-weight: 800; color: #fff; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; text-shadow: 0 0 10px rgba(211,0,0,0.3); }
         .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
 
-        /* Forms & Controls */
+        /* Forms & toolbars */
         .toolbar { display: flex; flex-wrap: wrap; gap: 15px; background-color: var(--bg-panel); padding: 20px; border-radius: var(--radius); margin-bottom: 20px; align-items: center; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); justify-content: space-between; }
         .toolbar-group { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
-        
+
         .form-group { display: flex; flex-direction: column; width: 100%; gap: 8px; margin-bottom: 15px; }
         .form-group label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-        
+
         .input-with-icon { position: relative; display: flex; align-items: center; width: 100%; }
         .input-with-icon i { position: absolute; left: 16px; color: var(--text-muted); font-size: 14px; transition: color 0.2s; z-index: 2; }
         .input-with-icon input:focus + i, .input-with-icon select:focus + i { color: var(--accent); }
@@ -141,62 +189,84 @@
 
         input, select { padding: 14px 16px; background-color: #0a0a0a; color: var(--text-main); border: 1px solid var(--border); border-radius: var(--radius); font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none; transition: var(--transition); width: 100%; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
         input:focus, select:focus { border-color: var(--accent); background-color: #151515; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 0 0 2px rgba(211, 0, 0, 0.2); }
-        
+
         button { padding: 14px 22px; background-color: var(--border); color: var(--text-main); border: 1px solid #333; cursor: pointer; border-radius: var(--radius); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; }
         button:hover:not(:disabled) { background-color: #333; transform: translateY(-1px); border-color: #444; }
         button:active:not(:disabled) { transform: translateY(0); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
-        
+
         .btn-primary { background-color: var(--accent); color: white; border: 1px solid #ff1a1a; box-shadow: 0 0 10px rgba(211, 0, 0, 0.2); }
         .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); box-shadow: 0 0 15px var(--accent-glow); border-color: #ff3333; }
-        
+
         .btn-success { background-color: #0b4d1c; color: #4ade80; border: 1px solid #166534; }
         .btn-success:hover:not(:disabled) { background-color: #14532d; color: #fff; box-shadow: 0 0 15px rgba(74, 222, 128, 0.3); border-color: #22c55e; }
 
         .btn-danger { background-color: #450a0a; border: 1px solid #7f1d1d; color: #fca5a5; }
         .btn-danger:hover:not(:disabled) { background-color: var(--accent); color: #fff; box-shadow: 0 0 15px var(--accent-glow); border-color: #ff1a1a; }
 
-        /* Search Bar Setup */
+        /* Search bar */
         .search-container { display: flex; flex: 1; min-width: 250px; position: relative; }
         .search-container i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); transition: color 0.2s; }
         .search-container input { padding-left: 44px; }
         .search-container input:focus ~ i { color: var(--accent); }
 
-        /* Table Styles */
+        /* Table styling */
         .table-container { background-color: var(--bg-panel); border-radius: var(--radius); border: 1px solid var(--border); overflow: auto; max-height: 650px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); }
-        table { width: 100%; border-collapse: collapse; text-align: left; min-width: 800px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; min-width: 850px; }
         th { background-color: #0a0a0a; padding: 18px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--accent); }
         td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; color: #d4d4d8; transition: background-color 0.2s; }
         tr:hover td { background-color: #1a1a1a; color: #fff; }
         tr:last-child td { border-bottom: none; }
-        .guid-font { font-family: 'JetBrains Mono', monospace; color: #888; font-size: 13px; }
-        
-        /* Match Cluster UI */
+        .guid-font { font-family: 'JetBrains Mono', monospace; color: #888; font-size: 13px; word-break: break-all; }
+
+        /* Match cluster styling */
         .cluster-container { display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px; }
         .empty-state { text-align: center; padding: 40px; color: var(--text-muted); font-size: 13px; font-family: 'JetBrains Mono', monospace; background: var(--bg-panel); border: 1px dashed var(--border); border-radius: var(--radius); }
-        
-        .match-cluster { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: transform 0.2s; }
+
+        .match-cluster { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: all 0.25s ease; }
         .match-cluster:hover { border-color: #444; transform: translateY(-2px); }
+        .match-cluster.highlight-cluster { border-color: var(--accent); box-shadow: 0 0 25px var(--accent-glow); }
         .cluster-header { background: linear-gradient(90deg, #1a0505 0%, #111 100%); padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; font-weight: 700; color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
         .cluster-header i { color: var(--accent); font-size: 16px; }
         .cluster-badge { margin-left: auto; background: #330000; padding: 6px 14px; border-radius: 4px; font-size: 11px; color: #ff9999; border: 1px solid #660000; font-weight: 800; letter-spacing: 0.5px; }
-        .cluster-body { padding: 0; }
-        .cluster-table { width: 100%; border-collapse: collapse; }
+        .cluster-body { padding: 0; overflow-x: auto; }
+        .cluster-table { width: 100%; border-collapse: collapse; min-width: 650px; }
         .cluster-table td { padding: 14px 24px; border-bottom: 1px solid var(--border); font-size: 14px; }
         .cluster-table tr:hover td { background-color: #161616; }
         .cluster-table tr:last-child td { border-bottom: none; }
 
-        /* Admin Management Grid */
+        /* Inline network match badges */
+        .net-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 4px;
+            margin-bottom: 2px;
+        }
+        .net-pill:hover { transform: translateY(-1px); filter: brightness(1.2); }
+        .net-hw { background-color: #330000; color: #ff9999; border: 1px solid #7f1d1d; box-shadow: 0 0 8px rgba(211, 0, 0, 0.2); }
+        .net-hh { background-color: #3b1c00; color: #fdba74; border: 1px solid #8a3f00; }
+        .net-isolated { color: var(--text-muted); font-size: 11px; font-family: 'JetBrains Mono', monospace; opacity: 0.6; }
+
+        /* Admin panels & cards */
         .admin-dashboard { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 25px; }
         .admin-dashboard.single-col { grid-template-columns: 1fr; max-width: 800px; margin: 0 auto 25px auto; }
         .admin-panel { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 35px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
         .admin-panel h3 { margin-bottom: 25px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-        
-        /* OVERHAULED REPORT CARDS */
+
         .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; max-height: 600px; overflow-y: auto; padding-right: 5px; }
         .report-card { background-color: #0a0a0a; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: var(--transition); display: flex; flex-direction: column; gap: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); }
         .report-card:hover { border-color: #444; background-color: #111; transform: translateY(-2px); }
-        .report-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed var(--border); padding-bottom: 12px; }
+        .report-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed var(--border); padding-bottom: 12px; gap: 10px; }
         .report-title { font-weight: 800; color: #fff; font-size: 15px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; }
         .report-time { font-size: 10px; color: var(--text-muted); text-align: right; font-family: 'JetBrains Mono', monospace; }
         .report-detail { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
@@ -208,10 +278,9 @@
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .auth-card { max-width: 480px; margin: 60px auto; text-align: center; }
 
-        /* Pill Badges for Flags (Table) */
+        /* Classification badges */
         .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
-        
-        /* Standard Flags - REBUG Styled */
+
         .bg-SUS { background-color: #4a3800; color: #fcd34d; border: 1px solid #7a5c00; }
         .bg-Modder { background-color: #4d2300; color: #fdba74; border: 1px solid #8a3f00; }
         .bg-KOS { background-color: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
@@ -219,31 +288,30 @@
         .bg-Legit { background-color: #062f1c; color: #6ee7b7; border: 1px solid #064e3b; }
         .bg-Friend { background-color: #0c334d; color: #7dd3fc; border: 1px solid #075985; }
         .bg-Not-Set { background-color: #1f1f24; color: #a1a1aa; border: 1px solid #3f3f46; }
-        
-        /* Custom, Dev, Admin, Creator Flags */
+
         .bg-Custom { background-color: #31134d; color: #d8b4fe; border: 1px solid #581c87; }
         .bg-Admin { background: #1a1a1a !important; color: #fff !important; border: 1px solid #555 !important; }
         .bg-Dev { background: #002200 !important; color: #4ade80 !important; border: 1px solid #005500 !important; }
-        .bg-Creator { 
-            background: linear-gradient(135deg, #4d0000, #990000) !important; 
-            color: #fff !important; 
-            border: 1px solid #ff1a1a !important; 
+        .bg-Creator {
+            background: linear-gradient(135deg, #4d0000, #990000) !important;
+            color: #fff !important;
+            border: 1px solid #ff1a1a !important;
             box-shadow: 0 0 10px rgba(211, 0, 0, 0.4) !important;
             text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
         }
 
-        /* Toast Notifications */
+        /* Toast notifications */
         #toast { visibility: hidden; min-width: 280px; background-color: #0a0a0a; color: #fff; text-align: center; border-radius: var(--radius); padding: 18px 24px; position: fixed; z-index: 1000; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px); font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; box-shadow: 0 15px 35px rgba(0,0,0,0.8); opacity: 0; transition: all 0.3s ease-out; border: 1px solid var(--border); }
         #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
         #toast.success { border-left: 4px solid #10b981; }
         #toast.error { border-left: 4px solid var(--accent); }
         #toast.info { border-left: 4px solid #fff; }
 
-        /* Loading Spinner */
+        /* Loading spinner */
         .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.1); border-radius: 50%; border-top-color: var(--accent); animation: spin 0.8s linear infinite; vertical-align: middle; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Mobile Responsiveness Updates */
+        /* Mobile responsiveness */
         @media (max-width: 850px) {
             .admin-dashboard { grid-template-columns: 1fr; }
             .grid-2 { grid-template-columns: 1fr; gap: 12px; }
@@ -256,7 +324,8 @@
             .admin-panel { padding: 25px; }
             body { padding: 15px; }
             .tab-wrapper { justify-content: flex-start; }
-            .sub-tab-wrapper { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+            .sub-tab-wrapper { padding: 0 8px; }
+            .sub-tab-btn { padding: 12px 12px; font-size: 11px; }
             .reports-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -269,25 +338,19 @@
             <p><i class="fa-solid fa-server" style="margin-right: 8px; color: var(--accent);"></i> Public Player Database</p>
         </div>
 
-        <!-- Navigation Tabs -->
+        <!-- Top Navigation Tabs -->
         <div class="tab-wrapper">
             <div class="tab-container">
                 <button class="tab-btn active" onclick="switchTab('dbView', this)"><i class="fa-solid fa-database"></i> Database Index</button>
-                <button class="tab-btn" onclick="switchTab('ipView', this)"><i class="fa-solid fa-network-wired"></i> Network Matches</button>
                 <button class="tab-btn" onclick="switchTab('reportView', this)"><i class="fa-solid fa-flag"></i> Report Player</button>
                 <button class="tab-btn" onclick="switchTab('appealView', this)"><i class="fa-solid fa-scale-balanced"></i> Appeal Flag</button>
-                
-                <!-- Admin Auth Tabs -->
                 <button class="tab-btn" id="navManagement" onclick="switchTab('managementView', this)" style="display: none;"><i class="fa-solid fa-shield-halved"></i> Management</button>
-                <button class="tab-btn" id="navAdminSettings" onclick="switchTab('settingsView', this)" style="display: none;"><i class="fa-solid fa-user-gear"></i> Settings</button>
-                
                 <button class="tab-btn" id="navAdminLogin" onclick="switchTab('loginView', this)"><i class="fa-solid fa-right-to-bracket"></i> Admin Login</button>
             </div>
         </div>
 
-        <!-- TAB 1: DATABASE -->
+        <!-- TAB 1: UNIFIED DATABASE INDEX & NETWORK INTELLIGENCE -->
         <div id="dbView" class="view-section active">
-            
             <!-- Statistics Row -->
             <div class="stats-container">
                 <div class="stat-card">
@@ -306,20 +369,29 @@
                     <div class="stat-value" id="statSus" style="color: #fbd38d;">0</div>
                     <div class="stat-label">Suspicious</div>
                 </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statNetLinks" style="color: #ff9999;">0</div>
+                    <div class="stat-label">Linked Networks</div>
+                </div>
             </div>
 
             <!-- Search Bar -->
             <div class="toolbar">
                 <div class="toolbar-group" style="flex: 1;">
-                    <select id="searchType" style="width: 200px;">
+                    <select id="searchType" onchange="executeSearch()" style="width: 235px;">
                         <option value="name">Username</option>
                         <option value="guid_hash">Hashed GUID</option>
                         <option value="guid_raw">Raw GUID Format</option>
                         <option value="status">Status Flag</option>
+                        <option value="network_any">Network Match (Any)</option>
+                        <option value="network_hw">Hardware Match Only</option>
+                        <option value="network_hh">Household Match Only</option>
+                        <option value="ip_raw" class="admin-only-search" style="display: none;" disabled>External / Local IP (Raw)</option>
+                        <option value="ip_hash" class="admin-only-search" style="display: none;" disabled>External / Local IP (Hashed)</option>
                     </select>
                     <div class="search-container">
                         <i class="fa-solid fa-search"></i>
-                        <input type="text" id="searchInput" placeholder="Search database index..." oninput="debounceSearch()" autocomplete="off" spellcheck="false" name="db_search_input">
+                        <input type="text" id="searchInput" placeholder="Search database index or filter clusters..." oninput="debounceSearch()" autocomplete="off" spellcheck="false" name="db_search_input">
                     </div>
                 </div>
                 <div class="toolbar-group">
@@ -328,83 +400,101 @@
                 </div>
             </div>
 
-            <!-- Sorting & Pagination -->
-            <div class="toolbar" style="padding: 15px 20px;">
-                <div class="toolbar-group">
-                    <label for="sortSelect" style="color: var(--text-muted);"><i class="fa-solid fa-sort"></i> Sort Index:</label>
-                    <select id="sortSelect" onchange="sortData()" style="width: 240px; padding: 10px;">
-                        <option value="lastmet_desc">Last Met (Newest First)</option>
-                        <option value="lastmet_asc">Last Met (Oldest First)</option>
-                        <option value="username_asc">Username (A - Z)</option>
-                        <option value="username_desc">Username (Z - A)</option>
-                        <option value="flag_asc">Status Type (A - Z)</option>
-                        <option value="flag_desc">Status Type (Z - A)</option>
-                        <option value="guid_asc">Hashed GUID (A - Z)</option>
-                    </select>
-                </div>
-                
-                <div class="toolbar-group">
-                    <label style="color: var(--text-muted);">Rows:</label>
-                    <select id="pageSize" onchange="changePageSize()" style="width: 90px; padding: 10px;">
-                        <option value="50">50</option>
-                        <option value="100" selected>100</option>
-                        <option value="500">500</option>
-                        <option value="1000">1000</option>
-                    </select>
-                    <div style="width: 1px; height: 24px; background-color: var(--border); margin: 0 10px;" class="desktop-only"></div>
-                    <button id="prevBtn" onclick="changePage(-1)" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
-                    <span id="pageIndicator" style="font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono'; margin: 0 12px; text-align: center;">Loading...</span>
-                    <button id="nextBtn" onclick="changePage(1)" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-            </div>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 25%;">GamerTag</th>
-                            <th style="width: 15%;">Classification</th>
-                            <th style="width: 35%;">GUID (Hashed)</th>
-                            <th style="width: 25%;">Last Encounter</th>
-                        </tr>
-                    </thead>
-                    <tbody id="playerTableBody">
-                        <tr><td colspan="4" style="text-align: center; padding: 80px;"><div class="loader" style="margin-right: 10px;"></div> Establishing database connection...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- TAB 2: SHARED IPs -->
-        <div id="ipView" class="view-section">
-            <div class="toolbar" style="border-left: 4px solid var(--accent); margin-bottom: 25px;">
-                <p style="font-size: 13px; color: var(--text-muted);"><i class="fa-solid fa-circle-info" style="color: var(--accent); margin-right: 5px;"></i> <b>Network Intelligence</b> isolates identical hardware matches (exact external & local IP) separately from household matches (shared external IP).</p>
-            </div>
-            
+            <!-- Database Index Sub-Tabs -->
             <div class="sub-tab-wrapper">
-                <button class="sub-tab-btn active" onclick="switchSubTab('hardwareMatchesView', this)"><i class="fa-solid fa-microchip"></i> Hardware Matches</button>
-                <button class="sub-tab-btn" onclick="switchSubTab('householdMatchesView', this)"><i class="fa-solid fa-house-signal"></i> Household Matches</button>
+                <div class="sub-tab-group">
+                    <button class="sub-tab-btn db-sub-btn active" id="subBtnAll" onclick="switchDbSubTab('allRecordsView', this)">
+                        <i class="fa-solid fa-table-list"></i> All Records <span class="sub-tab-count" id="countAllRecords">0</span>
+                    </button>
+                    <button class="sub-tab-btn db-sub-btn" id="subBtnHw" onclick="switchDbSubTab('hardwareMatchesView', this)">
+                        <i class="fa-solid fa-microchip"></i> Hardware Matches <span class="sub-tab-count" id="countHwClusters">0</span>
+                    </button>
+                    <button class="sub-tab-btn db-sub-btn" id="subBtnHh" onclick="switchDbSubTab('householdMatchesView', this)">
+                        <i class="fa-solid fa-house-signal"></i> Household Matches <span class="sub-tab-count" id="countHhClusters">0</span>
+                    </button>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; padding: 8px 0;">
+                    <i class="fa-solid fa-network-wired" style="color: var(--accent); margin-right: 4px;"></i> Click any match badge to inspect cluster
+                </div>
             </div>
 
-            <div id="hardwareMatchesView" class="sub-view-section active">
+            <!-- SUB-VIEW 1: ALL RECORDS TABLE -->
+            <div id="allRecordsView" class="db-sub-view active">
+                <div class="toolbar" style="padding: 15px 20px;">
+                    <div class="toolbar-group">
+                        <label for="sortSelect" style="color: var(--text-muted);"><i class="fa-solid fa-sort"></i> Sort Index:</label>
+                        <select id="sortSelect" onchange="sortData()" style="width: 250px; padding: 10px;">
+                            <option value="lastmet_desc">Last Met (Newest First)</option>
+                            <option value="lastmet_asc">Last Met (Oldest First)</option>
+                            <option value="username_asc">Username (A - Z)</option>
+                            <option value="username_desc">Username (Z - A)</option>
+                            <option value="flag_asc">Status Type (A - Z)</option>
+                            <option value="flag_desc">Status Type (Z - A)</option>
+                            <option value="network_desc">Network Links (Highest)</option>
+                            <option value="guid_asc">Hashed GUID (A - Z)</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <label style="color: var(--text-muted);">Rows:</label>
+                        <select id="pageSize" onchange="changePageSize()" style="width: 90px; padding: 10px;">
+                            <option value="50">50</option>
+                            <option value="100" selected>100</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                        <div style="width: 1px; height: 24px; background-color: var(--border); margin: 0 10px;"></div>
+                        <button id="prevBtn" onclick="changePage(-1)" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+                        <span id="pageIndicator" style="font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono'; margin: 0 12px; text-align: center;">Loading...</span>
+                        <button id="nextBtn" onclick="changePage(1)" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 22%;">GamerTag</th>
+                                <th style="width: 16%;">Classification</th>
+                                <th style="width: 20%;">Network Links</th>
+                                <th style="width: 26%;">GUID (Hashed)</th>
+                                <th style="width: 16%;">Last Encounter</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerTableBody">
+                            <tr><td colspan="5" style="text-align: center; padding: 80px;"><div class="loader" style="margin-right: 10px;"></div> Establishing database connection...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-VIEW 2: HARDWARE MATCHES CLUSTERS -->
+            <div id="hardwareMatchesView" class="db-sub-view">
+                <div class="toolbar" style="border-left: 4px solid var(--accent); margin-bottom: 20px; padding: 15px 20px;">
+                    <p style="font-size: 13px; color: var(--text-muted);"><i class="fa-solid fa-microchip" style="color: var(--accent); margin-right: 6px;"></i> <b>Hardware Matches</b> isolate profiles sharing both an identical hashed External IP and hashed Local IP (same console / alt accounts).</p>
+                </div>
                 <div id="hardwareClusters" class="cluster-container">
                     <div class="empty-state"><div class="loader"></div> Analyzing hardware data...</div>
                 </div>
             </div>
 
-            <div id="householdMatchesView" class="sub-view-section">
+            <!-- SUB-VIEW 3: HOUSEHOLD MATCHES CLUSTERS -->
+            <div id="householdMatchesView" class="db-sub-view">
+                <div class="toolbar" style="border-left: 4px solid #fdba74; margin-bottom: 20px; padding: 15px 20px;">
+                    <p style="font-size: 13px; color: var(--text-muted);"><i class="fa-solid fa-house-signal" style="color: #fdba74; margin-right: 6px;"></i> <b>Household Matches</b> correlate profiles sharing the same hashed External IP across the same network/router.</p>
+                </div>
                 <div id="householdClusters" class="cluster-container">
                     <div class="empty-state"><div class="loader"></div> Analyzing household data...</div>
                 </div>
             </div>
         </div>
 
-        <!-- TAB 3: REPORT HACKER -->
+        <!-- TAB 2: REPORT PLAYER -->
         <div id="reportView" class="view-section">
             <div class="admin-panel" style="max-width: 650px; margin: 0 auto; border-top: 4px solid var(--accent);">
                 <h3 style="color: #fff;"><i class="fa-solid fa-flag" style="color: var(--accent);"></i> Submit Player Report</h3>
                 <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;">Help keep the community clean. Submitted reports are sent directly to the backend for manual administrative review.</p>
-                
+
                 <div class="grid-2">
                     <div class="form-group">
                         <label>GamerTag (Required if no GUID)</label>
@@ -422,7 +512,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Reason / Offense (Required)</label>
                     <div class="input-with-icon">
@@ -444,17 +534,17 @@
                         <i class="fa-solid fa-link"></i>
                     </div>
                 </div>
-                
+
                 <button class="btn-primary" onclick="submitReport()" id="btnSubmitReport" style="width: 100%; margin-top: 15px; padding: 16px;"><i class="fa-solid fa-paper-plane"></i> Transmit Report</button>
             </div>
         </div>
 
-        <!-- NEW TAB: APPEAL FLAG -->
+        <!-- TAB 3: APPEAL FLAG -->
         <div id="appealView" class="view-section">
             <div class="admin-panel" style="max-width: 650px; margin: 0 auto; border-top: 4px solid var(--text-muted);">
                 <h3 style="color: #fff;"><i class="fa-solid fa-scale-balanced" style="color: var(--text-muted);"></i> Appeal / Adjust Status Flag</h3>
                 <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;">If you believe you have been flagged incorrectly, use this form to look up your account and submit an adjustment request for admin review.</p>
-                
+
                 <div class="toolbar" style="margin-bottom: 25px; background: #0a0a0a; padding: 15px;">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label style="color: #fff;">1. Search Your Account</label>
@@ -501,7 +591,7 @@
                             <i class="fa-solid fa-comment-dots"></i>
                         </div>
                     </div>
-                    
+
                     <button class="btn-primary" onclick="submitAppeal()" id="btnSubmitAppeal" style="width: 100%; margin-top: 15px; padding: 16px; background-color: #222; border-color: #444;"><i class="fa-solid fa-paper-plane"></i> Submit Appeal</button>
                 </div>
             </div>
@@ -514,7 +604,7 @@
                 <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 30px;">Enter your admin credentials to access database modification tools.</p>
                 <div class="form-group">
                     <div class="input-with-icon">
-                        <input type="text" id="loginEmail" placeholder="Administrator Username" autocomplete="username">
+                        <input type="text" id="loginEmail" placeholder="Administrator Email / Username" autocomplete="username">
                         <i class="fa-solid fa-envelope"></i>
                     </div>
                 </div>
@@ -531,181 +621,242 @@
         <!-- SECURE: ADMIN MANAGEMENT TAB -->
         <div id="managementView" class="view-section">
             <div id="managementContainer" style="display: none;">
-                
-                <!-- Top Control Bar -->
-                <div class="toolbar" style="margin-bottom: 25px; border-left: 4px solid var(--accent);">
-                    <div class="form-group" style="margin: 0; flex: 1;">
-                        <label style="color: var(--accent);"><i class="fa-solid fa-magnifying-glass"></i> Load Player Profile from Database</label>
-                        <div style="display: flex; gap: 10px; max-width: 600px;">
-                            <div class="input-with-icon" style="flex: 1;">
-                                <input type="text" id="searchUsername" list="playerNamesList" placeholder="Search by GamerTag..." onchange="handleNameSelect()" autocomplete="off">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                            <div style="color: var(--text-muted); align-self: center; font-size: 12px; font-weight: 600;">OR</div>
-                            <div class="input-with-icon" style="flex: 1.5;">
-                                <input type="text" id="manageGuid" placeholder="Enter Raw/Hashed GUID..." oninput="previewHash('manageGuid', 'hashPreviewGuid')" autocomplete="off">
-                                <i class="fa-solid fa-fingerprint"></i>
-                            </div>
-                            <button class="btn-primary" onclick="pullPlayerData()" style="border-radius: 4px; padding: 0 20px;"><i class="fa-solid fa-cloud-arrow-down"></i> Fetch</button>
-                        </div>
-                        <datalist id="playerNamesList"></datalist>
-                        <div id="hashPreviewGuid" style="font-size: 11px; color: var(--accent); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> Target Hash: <span></span></div>
+
+                <!-- Management Sub-Tab Navigation -->
+                <div class="sub-tab-wrapper">
+                    <div class="sub-tab-group">
+                        <button class="sub-tab-btn manage-sub-btn active" id="subBtnManageEditor" onclick="switchManageSubTab('manageEditorSubView', this)">
+                            <i class="fa-solid fa-user-pen"></i> Profile Editor
+                        </button>
+                        <button class="sub-tab-btn manage-sub-btn" id="subBtnManageReports" onclick="switchManageSubTab('manageReportsSubView', this)">
+                            <i class="fa-solid fa-inbox"></i> Reports & Appeals <span class="sub-tab-count" id="countPendingReports">0</span>
+                        </button>
+                        <button class="sub-tab-btn manage-sub-btn" id="subBtnManageDanger" onclick="switchManageSubTab('manageDangerSubView', this)">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Danger Zone <span class="sub-tab-count" id="countPendingDeletes">0</span>
+                        </button>
+                        <button class="sub-tab-btn manage-sub-btn" id="subBtnManageSettings" onclick="switchManageSubTab('manageSettingsSubView', this)">
+                            <i class="fa-solid fa-user-gear"></i> Settings
+                        </button>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; padding: 8px 0;">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--accent); margin-right: 4px;"></i> Administrative Control Suite
                     </div>
                 </div>
 
-                <!-- Update Fields Container (Hidden until Fetched) -->
-                <div id="updateFields" class="admin-panel" style="display: none; border-top: 4px solid var(--accent); margin-bottom: 25px;">
-                    <h3 style="color: #fff; margin-bottom: 25px;"><i class="fa-solid fa-pen-to-square" style="color: var(--accent);"></i> Edit Player Profile</h3>
-                    
-                    <div class="grid-2" style="margin-bottom: 20px;">
-                        <div class="form-group">
-                            <label>GamerTag (Required)</label>
-                            <div class="input-with-icon">
-                                <input type="text" id="manageUsername" placeholder="e.g. Modder_99" autocomplete="off">
-                                <i class="fa-solid fa-user-tag"></i>
+                <!-- MANAGEMENT SUB-VIEW 1: PROFILE EDITOR -->
+                <div id="manageEditorSubView" class="manage-sub-view active">
+                    <div class="toolbar" style="margin-bottom: 25px; border-left: 4px solid var(--accent);">
+                        <div class="form-group" style="margin: 0; flex: 1;">
+                            <label style="color: var(--accent);"><i class="fa-solid fa-magnifying-glass"></i> Load Player Profile from Database</label>
+                            <div style="display: flex; gap: 10px; max-width: 600px; flex-wrap: wrap;">
+                                <div class="input-with-icon" style="flex: 1; min-width: 180px;">
+                                    <input type="text" id="searchUsername" list="playerNamesList" placeholder="Search by GamerTag..." onchange="handleNameSelect()" autocomplete="off">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                                <div style="color: var(--text-muted); align-self: center; font-size: 12px; font-weight: 600;">OR</div>
+                                <div class="input-with-icon" style="flex: 1.5; min-width: 200px;">
+                                    <input type="text" id="manageGuid" placeholder="Enter Raw/Hashed GUID..." oninput="previewHash('manageGuid', 'hashPreviewGuid')" autocomplete="off">
+                                    <i class="fa-solid fa-fingerprint"></i>
+                                </div>
+                                <button class="btn-primary" onclick="pullPlayerData()" style="border-radius: 4px; padding: 0 20px;"><i class="fa-solid fa-cloud-arrow-down"></i> Fetch</button>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Classification Flag (Separate multiples with /)</label>
-                            <div class="input-with-icon">
-                                <input type="text" id="manageReason" list="manageReasonList" placeholder="e.g. Creator / Dev" autocomplete="off">
-                                <i class="fa-solid fa-flag"></i>
-                            </div>
-                            <datalist id="manageReasonList">
-                                <option value="Creator">Creator (Developer/Admin)</option>
-                                <option value="Admin">Admin</option>
-                                <option value="Dev">Dev</option>
-                                <option value="Banned">Banned (Aimbot/Extreme)</option>
-                                <option value="KOS">KOS (Kill On Sight)</option>
-                                <option value="Modder">Modder (UAV/ESP)</option>
-                                <option value="SUS">SUS (Suspicious)</option>
-                                <option value="Legit">Legit</option>
-                                <option value="Friend">Friend</option>
-                                <option value="Not Set">Not Set (Clear Flag)</option>
-                            </datalist>
+                            <datalist id="playerNamesList"></datalist>
+                            <div id="hashPreviewGuid" style="font-size: 11px; color: var(--accent); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> Target Hash: <span></span></div>
                         </div>
                     </div>
-                    
-                    <div style="padding: 20px; background: #0a0a0a; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 20px;">
-                        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px;"><i class="fa-solid fa-network-wired"></i> Privacy Hashed Network Data</div>
-                        <div class="grid-2">
+
+                    <div id="updateFields" class="admin-panel" style="display: none; border-top: 4px solid var(--accent); margin-bottom: 25px;">
+                        <h3 style="color: #fff; margin-bottom: 25px;"><i class="fa-solid fa-pen-to-square" style="color: var(--accent);"></i> Edit Player Profile</h3>
+
+                        <div class="grid-2" style="margin-bottom: 20px;">
                             <div class="form-group">
-                                <label>External IP (Raw Input)</label>
+                                <label>GamerTag (Required)</label>
                                 <div class="input-with-icon">
-                                    <input type="text" id="manageIp" oninput="previewHash('manageIp', 'hashPreviewExIp')" autocomplete="off">
-                                    <i class="fa-solid fa-globe"></i>
+                                    <input type="text" id="manageUsername" placeholder="e.g. Modder_99" autocomplete="off">
+                                    <i class="fa-solid fa-user-tag"></i>
                                 </div>
-                                <div id="hashPreviewExIp" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
                             </div>
                             <div class="form-group">
-                                <label>Local IP (Raw Input)</label>
+                                <label>Classification Flag (Separate multiples with /)</label>
                                 <div class="input-with-icon">
-                                    <input type="text" id="manageLocalIp" oninput="previewHash('manageLocalIp', 'hashPreviewInIp')" autocomplete="off">
-                                    <i class="fa-solid fa-network-wired"></i>
+                                    <input type="text" id="manageReason" list="manageReasonList" placeholder="e.g. Creator / Dev" autocomplete="off">
+                                    <i class="fa-solid fa-flag"></i>
                                 </div>
-                                <div id="hashPreviewInIp" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
+                                <datalist id="manageReasonList">
+                                    <option value="Creator">Creator (Developer/Admin)</option>
+                                    <option value="Admin">Admin</option>
+                                    <option value="Dev">Dev</option>
+                                    <option value="Banned">Banned (Aimbot/Extreme)</option>
+                                    <option value="KOS">KOS (Kill On Sight)</option>
+                                    <option value="Modder">Modder (UAV/ESP)</option>
+                                    <option value="SUS">SUS (Suspicious)</option>
+                                    <option value="Legit">Legit</option>
+                                    <option value="Friend">Friend</option>
+                                    <option value="Not Set">Not Set (Clear Flag)</option>
+                                </datalist>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="grid-2" style="margin-bottom: 25px;">
-                        <div class="form-group">
-                            <label>Console Region</label>
-                            <div class="input-with-icon">
-                                <input type="text" id="manageRegion" oninput="previewHash('manageRegion', 'hashPreviewRegion')" autocomplete="off">
-                                <i class="fa-solid fa-earth-americas"></i>
+                        <div style="padding: 20px; background: #0a0a0a; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 20px;">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px;"><i class="fa-solid fa-network-wired"></i> Privacy Hashed Network Data</div>
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>External IP (Raw Input)</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" id="manageIp" oninput="previewHash('manageIp', 'hashPreviewExIp')" autocomplete="off">
+                                        <i class="fa-solid fa-globe"></i>
+                                    </div>
+                                    <div id="hashPreviewExIp" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Local IP (Raw Input)</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" id="manageLocalIp" oninput="previewHash('manageLocalIp', 'hashPreviewInIp')" autocomplete="off">
+                                        <i class="fa-solid fa-network-wired"></i>
+                                    </div>
+                                    <div id="hashPreviewInIp" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
+                                </div>
                             </div>
-                            <div id="hashPreviewRegion" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
                         </div>
-                        <div class="form-group">
-                            <label>Microphone Found</label>
-                            <div class="input-with-icon">
-                                <select id="manageMic">
-                                    <option value="false">False</option>
-                                    <option value="true">True</option>
-                                </select>
-                                <i class="fa-solid fa-microphone"></i>
+
+                        <div class="grid-2" style="margin-bottom: 25px;">
+                            <div class="form-group">
+                                <label>Console Region</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="manageRegion" oninput="previewHash('manageRegion', 'hashPreviewRegion')" autocomplete="off">
+                                    <i class="fa-solid fa-earth-americas"></i>
+                                </div>
+                                <div id="hashPreviewRegion" style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> New MD5: <span></span></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Microphone Found</label>
+                                <div class="input-with-icon">
+                                    <select id="manageMic">
+                                        <option value="false">False</option>
+                                        <option value="true">True</option>
+                                    </select>
+                                    <i class="fa-solid fa-microphone"></i>
+                                </div>
                             </div>
                         </div>
+
+                        <button class="btn-primary" onclick="savePlayer()" style="width: 100%; padding: 16px;"><i class="fa-solid fa-cloud-arrow-up"></i> Format & Push Update</button>
                     </div>
-                    
-                    <button class="btn-primary" onclick="savePlayer()" style="width: 100%; padding: 16px;"><i class="fa-solid fa-cloud-arrow-up"></i> Format & Push Update</button>
                 </div>
 
-                <!-- OVERHAULED Admin Pending Reports Section -->
-                <div class="admin-panel" style="grid-column: 1 / -1;">
-                    <h3><i class="fa-solid fa-inbox" style="color: var(--text-muted);"></i> Pending Player Reports & Appeals</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Review public submissions. Clicking 'Review Profile' will automatically extract the GUID from the report and push it into the Fetch tool above.</p>
-                    
-                    <div id="adminReportsContainer" class="reports-grid">
-                        <div class="empty-state" style="grid-column: 1 / -1;"><div class="loader"></div> Fetching pending reports...</div>
+                <!-- MANAGEMENT SUB-VIEW 2: PENDING REPORTS & APPEALS -->
+                <div id="manageReportsSubView" class="manage-sub-view">
+                    <div class="admin-panel" style="border-top: 4px solid var(--text-muted);">
+                        <h3><i class="fa-solid fa-inbox" style="color: var(--accent);"></i> Pending Player Reports & Appeals</h3>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Review public submissions. Clicking 'Review Profile' will automatically switch to the Profile Editor sub-tab and fetch the target player's record.</p>
+
+                        <div id="adminReportsContainer" class="reports-grid">
+                            <div class="empty-state" style="grid-column: 1 / -1;"><div class="loader"></div> Fetching pending reports...</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- SECURE: ADMIN SETTINGS TAB -->
-        <div id="settingsView" class="view-section">
-            <div class="admin-dashboard single-col">
-                
-                <div class="toolbar" style="margin-bottom: 25px; border-left: 4px solid var(--text-muted);">
-                    <div style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; color: var(--text-muted);"><i class="fa-solid fa-shield-check"></i> Secure Configuration Mode</div>
-                    <button class="btn-danger" onclick="handleLogout()"><i class="fa-solid fa-power-off"></i> Terminate Session</button>
+                <!-- MANAGEMENT SUB-VIEW 3: DANGER ZONE & APPROVAL QUEUE -->
+                <div id="manageDangerSubView" class="manage-sub-view">
+                    <div class="admin-dashboard single-col" style="max-width: 100%; margin-bottom: 0;">
+                        <!-- Queue Record for Purge -->
+                        <div class="admin-panel" style="border-top: 4px solid var(--accent); margin-bottom: 25px;">
+                            <h3 style="color: #fff;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--accent);"></i> Queue Record for Purge (ToBeDeleted)</h3>
+                            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;">Submit a player record to the <b>ToBeDeleted</b> staging queue. Records remain live in the Database Index until explicitly approved in the queue below.</p>
+
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>Quick-Select Player (Optional)</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" id="deleteSearchName" list="playerNamesList" placeholder="Search by GamerTag..." onchange="handleDeleteNameSelect()" autocomplete="off">
+                                        <i class="fa-solid fa-users"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Target GUID to Queue (Raw or Hashed)</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" id="deleteGuid" placeholder="Enter Raw or Hashed GUID..." oninput="previewHash('deleteGuid', 'hashPreviewDeleteGuid')" autocomplete="off">
+                                        <i class="fa-solid fa-skull"></i>
+                                    </div>
+                                    <div id="hashPreviewDeleteGuid" style="font-size: 11px; color: var(--accent); margin-top: 6px; display: none; font-family: 'JetBrains Mono', monospace;"><i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="margin-right: 6px;"></i> Target Hash: <span></span></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Purge Reason / Note (Optional)</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="deleteReason" placeholder="e.g. Duplicate entry, false positive, requested wipe..." autocomplete="off">
+                                    <i class="fa-solid fa-clipboard-list"></i>
+                                </div>
+                            </div>
+
+                            <button class="btn-danger" id="btnQueueDelete" onclick="queuePlayerDeletion()" style="width: 100%; margin-top: 10px; padding: 16px;"><i class="fa-solid fa-hourglass-half"></i> Add to Deletion Approval Queue</button>
+                        </div>
+
+                        <!-- Pending Purge Approvals -->
+                        <div class="admin-panel" id="purgeApprovalPanel" style="border-top: 4px solid #7f1d1d;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;">
+                                <h3 style="margin: 0; border: none; padding: 0; color: #fff;"><i class="fa-solid fa-gavel" style="color: var(--accent);"></i> Pending Purge Approvals</h3>
+                                <button type="button" id="btnRefreshPurgeQueue" onclick="loadPendingDeletions()" style="padding: 8px 14px; font-size: 11px;"><i class="fa-solid fa-rotate"></i> Refresh Queue</button>
+                            </div>
+                            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Review queued records from <b>ToBeDeleted</b>. Approving permanently deletes the player from <b>PlayerList</b> and clears the queue entry; rejecting removes the request without altering the database.</p>
+
+                            <div id="purgeApprovalLockNotice" style="display: none; background: #140707; border: 1px solid #5c1414; color: #fca5a5; padding: 14px 18px; border-radius: var(--radius); font-size: 12px; font-family: 'JetBrains Mono', monospace; margin-bottom: 20px;">
+                                <i class="fa-solid fa-lock" style="margin-right: 8px; color: var(--accent);"></i> Restricted to designated purge approver account (<span id="purgeApproverBadge"></span>). You can still queue deletions above, but approval/rejection actions are locked on this account.
+                            </div>
+
+                            <div id="pendingDeletionsContainer" class="reports-grid">
+                                <div class="empty-state" style="grid-column: 1 / -1;"><div class="loader"></div> Fetching deletion queue...</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Account Settings -->
-                <div class="admin-panel" style="border-top: 4px solid var(--text-muted);">
-                    <h3 style="color: #fff;"><i class="fa-solid fa-user-gear" style="color: var(--text-muted);"></i> Account Settings</h3>
-                    
-                    <!-- Display Name -->
-                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">Set your Discord Username. This will automatically be attached to any reports or appeals you submit from this device.</p>
-                    <div class="form-group" style="margin-bottom: 25px;">
-                        <label>Discord Username / Display Name</label>
-                        <div style="display: flex; gap: 10px;">
-                            <div class="input-with-icon" style="flex: 1;">
-                                <input type="text" id="adminDisplayName" placeholder="e.g. OG-BlazeMonkey" autocomplete="off">
-                                <i class="fa-brands fa-discord"></i>
-                            </div>
-                            <button class="btn-primary" onclick="updateAdminProfile()" id="btnUpdateProfile" style="border-radius: 4px; padding: 0 20px; background-color: #222; border-color: #444;"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+                <!-- MANAGEMENT SUB-VIEW 4: ACCOUNT SETTINGS -->
+                <div id="manageSettingsSubView" class="manage-sub-view">
+                    <div class="admin-dashboard single-col" style="margin-bottom: 0;">
+                        <div class="toolbar" style="margin-bottom: 25px; border-left: 4px solid var(--text-muted);">
+                            <div style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; color: var(--text-muted);"><i class="fa-solid fa-shield-check"></i> Secure Configuration Mode</div>
+                            <button class="btn-danger" onclick="handleLogout()"><i class="fa-solid fa-power-off"></i> Terminate Session</button>
                         </div>
-                    </div>
 
-                    <div style="height: 1px; background-color: var(--border); margin: 25px 0;"></div>
-                    
-                    <!-- Password -->
-                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.6;">Update your administrator password. You will use this new password next time you log in.</p>
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>New Password</label>
-                            <div class="input-with-icon">
-                                <input type="password" id="adminNewPassword" placeholder="••••••••" autocomplete="new-password">
-                                <i class="fa-solid fa-key"></i>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Confirm Password</label>
-                            <div class="input-with-icon">
-                                <input type="password" id="adminConfirmPassword" placeholder="••••••••" autocomplete="new-password">
-                                <i class="fa-solid fa-lock"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="btn-primary" onclick="updateAdminPassword()" id="btnUpdatePassword" style="width: 100%; margin-top: 5px; padding: 16px; background-color: #222; border-color: #444;"><i class="fa-solid fa-floppy-disk"></i> Update Password</button>
-                </div>
+                        <div class="admin-panel" style="border-top: 4px solid var(--text-muted);">
+                            <h3 style="color: #fff;"><i class="fa-solid fa-user-gear" style="color: var(--text-muted);"></i> Account Settings</h3>
 
-                <!-- Danger Zone -->
-                <div class="admin-panel" style="border-top: 4px solid var(--accent);">
-                    <h3 style="color: #fff;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--accent);"></i> Danger Zone (Database Purge)</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;">Permamently wipe a specific player's tracking history from the Supabase infrastructure. This action cannot be undone.</p>
-                    
-                    <div class="form-group">
-                        <label>Target GUID to Erase (Raw or Hashed)</label>
-                        <div class="input-with-icon">
-                            <input type="text" id="deleteGuid" placeholder="Enter GUID for deletion" autocomplete="off">
-                            <i class="fa-solid fa-skull"></i>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">Set your Discord Username. This will automatically be attached to any reports, appeals, or deletion requests you submit from this device.</p>
+                            <div class="form-group" style="margin-bottom: 25px;">
+                                <label>Discord Username / Display Name</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <div class="input-with-icon" style="flex: 1;">
+                                        <input type="text" id="adminDisplayName" placeholder="e.g. OG-BlazeMonkey" autocomplete="off">
+                                        <i class="fa-brands fa-discord"></i>
+                                    </div>
+                                    <button class="btn-primary" onclick="updateAdminProfile()" id="btnUpdateProfile" style="border-radius: 4px; padding: 0 20px; background-color: #222; border-color: #444;"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+                                </div>
+                            </div>
+
+                            <div style="height: 1px; background-color: var(--border); margin: 25px 0;"></div>
+
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.6;">Update your administrator password. You will use this new password next time you log in.</p>
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>New Password</label>
+                                    <div class="input-with-icon">
+                                        <input type="password" id="adminNewPassword" placeholder="••••••••" autocomplete="new-password">
+                                        <i class="fa-solid fa-key"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirm Password</label>
+                                    <div class="input-with-icon">
+                                        <input type="password" id="adminConfirmPassword" placeholder="••••••••" autocomplete="new-password">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="updateAdminPassword()" id="btnUpdatePassword" style="width: 100%; margin-top: 5px; padding: 16px; background-color: #222; border-color: #444;"><i class="fa-solid fa-floppy-disk"></i> Update Password</button>
                         </div>
                     </div>
-                    <button class="btn-danger" onclick="deletePlayer()" style="width: 100%; margin-top: 15px; padding: 16px;"><i class="fa-solid fa-fire"></i> Purge Record</button>
                 </div>
 
             </div>
@@ -716,21 +867,70 @@
     <div id="toast"><i class="fa-solid fa-bell"></i> <span style="margin-left: 10px;">Notification</span></div>
 
     <script>
-        // Supabase Configuration
+        // Supabase configuration
         const PROJECT_URL = "https://fjkzchmcjmslwrwfakcx.supabase.co";
         const PUBLIC_ANON_KEY = "sb_publishable_4MnHiwh04iMIwD_qDgMPMA_QMij3f8-";
-        
-        let allPlayers = []; 
+
+        // Add your admin email(s) here (lowercase) to restrict Pending Purge Approvals exclusively to you.
+        // If left empty [], it defaults to the first authenticated admin email seen on this device.
+        const PURGE_APPROVER_EMAILS = [];
+        const PURGE_OWNER_STORAGE_KEY = "griffen990@gmail.com";
+
+        let allPlayers = [];
         let pendingReports = [];
-        let currentDisplayList = []; 
-        let hardwareGroups = {}; 
-        let householdGroups = {}; 
-        
+        let pendingDeletions = [];
+        let currentDisplayList = [];
+        let hardwareGroups = {};
+        let householdGroups = {};
+        let currentAdminEmail = "";
+
         let currentPage = 1;
         let itemsPerPage = 100;
         let searchTimeout = null;
 
-        // Device HWID Generator
+        function canApprovePurges() {
+            const email = (currentAdminEmail || "").trim().toLowerCase();
+            if (!email) return false;
+
+            const explicitList = PURGE_APPROVER_EMAILS.map(e => e.trim().toLowerCase()).filter(Boolean);
+            if (explicitList.length > 0) {
+                return explicitList.includes(email);
+            }
+
+            let savedOwner = (localStorage.getItem(PURGE_OWNER_STORAGE_KEY) || "").trim().toLowerCase();
+            if (!savedOwner) {
+                localStorage.setItem(PURGE_OWNER_STORAGE_KEY, email);
+                savedOwner = email;
+            }
+            return savedOwner === email;
+        }
+
+        function updatePurgeApprovalAccessUI() {
+            const panel = document.getElementById('purgeApprovalPanel');
+            const notice = document.getElementById('purgeApprovalLockNotice');
+            const badge = document.getElementById('purgeApproverBadge');
+            const isApprover = canApprovePurges();
+
+            if (badge) {
+                const explicitList = PURGE_APPROVER_EMAILS.map(e => e.trim().toLowerCase()).filter(Boolean);
+                const ownerLabel = explicitList.length > 0
+                    ? explicitList.join(", ")
+                    : (localStorage.getItem(PURGE_OWNER_STORAGE_KEY) || currentAdminEmail || "Designated Approver");
+                badge.innerText = ownerLabel;
+            }
+
+            if (notice) {
+                notice.style.display = isApprover ? 'none' : 'block';
+            }
+
+            if (panel) {
+                panel.style.opacity = isApprover ? '1' : '0.88';
+            }
+
+            renderPendingDeletions();
+        }
+
+        // Generate or retrieve a persistent device HWID for public submissions
         function getDeviceHWID() {
             let hwid = localStorage.getItem('reporter_hwid');
             if (!hwid) {
@@ -740,26 +940,25 @@
             return hwid;
         }
 
-        // --- NEW MULTI-FLAG GENERATOR ---
+        // Convert classification string into badge elements
         function generateBadgesHTML(flagString) {
             if (!flagString || flagString === "Not Set") {
                 return `<span class="badge bg-Not-Set"><i class="fa-solid fa-circle-question"></i> Not Set</span>`;
             }
-            
-            // Split the flag string by slashes or commas
+
             const flags = flagString.split(/[/,]+/).map(f => f.trim()).filter(f => f);
             if (flags.length === 0) return `<span class="badge bg-Not-Set"><i class="fa-solid fa-circle-question"></i> Not Set</span>`;
-            
+
             const knownFlags = ['BANNED', 'KOS', 'MODDER', 'SUS', 'LEGIT', 'FRIEND', 'NOT-SET', 'ADMIN', 'DEV', 'CREATOR'];
-            
+
             return flags.map(flag => {
                 const formatted = flag.replace(/\s+/g, '-');
                 let cssClass = `bg-${formatted}`;
-                
+
                 if (!knownFlags.includes(formatted.toUpperCase())) {
                     cssClass = `bg-Custom ${cssClass}`;
                 }
-                
+
                 const icon = getIconForFlag(flag);
                 return `<span class="badge ${cssClass}" style="margin-right: 4px; margin-bottom: 4px;">${icon} ${flag}</span>`;
             }).join('');
@@ -777,16 +976,61 @@
             if (upper === 'LEGIT') return '<i class="fa-solid fa-check-circle"></i>';
             if (upper === 'FRIEND') return '<i class="fa-solid fa-user-group"></i>';
             if (upper === 'NOT SET') return '<i class="fa-solid fa-circle-question"></i>';
-            return '<i class="fa-solid fa-tag"></i>'; 
+            return '<i class="fa-solid fa-tag"></i>';
         }
 
+        // Render inline hardware/household pills in the main records table
+        function generateNetworkLinkBadges(player) {
+            let html = '';
+            const hwKey = (player.IP && player.IP !== "0.0.0.0" && player.IP !== "Unknown" && player.LocalIP && player.LocalIP !== "0.0.0.0" && player.LocalIP !== "Unknown")
+                ? `${player.IP}_${player.LocalIP}` : null;
+            const hhKey = (player.IP && player.IP !== "0.0.0.0" && player.IP !== "Unknown")
+                ? player.IP : null;
+
+            const hwCount = hwKey && hardwareGroups[hwKey] ? hardwareGroups[hwKey].length : 0;
+            const hhCount = hhKey && householdGroups[hhKey] ? householdGroups[hhKey].length : 0;
+
+            if (hwCount > 1) {
+                html += `<span class="net-pill net-hw" onclick="inspectNetworkCluster('hardware', '${hwKey}')" title="View exact console/hardware match cluster"><i class="fa-solid fa-microchip"></i> Hardware (${hwCount})</span>`;
+            }
+            if (hhCount > 1) {
+                html += `<span class="net-pill net-hh" onclick="inspectNetworkCluster('household', '${hhKey}')" title="View shared network/household cluster"><i class="fa-solid fa-house-signal"></i> Household (${hhCount})</span>`;
+            }
+
+            if (!html) {
+                html = `<span class="net-isolated"><i class="fa-solid fa-minus"></i> Isolated</span>`;
+            }
+            return html;
+        }
+
+        function inspectNetworkCluster(type, clusterKey) {
+            if (type === 'hardware') {
+                switchDbSubTab('hardwareMatchesView', document.getElementById('subBtnHw'));
+            } else {
+                switchDbSubTab('householdMatchesView', document.getElementById('subBtnHh'));
+            }
+
+            setTimeout(() => {
+                const targetCard = document.querySelector(`[data-cluster-key="${clusterKey}"]`);
+                if (targetCard) {
+                    document.querySelectorAll('.match-cluster').forEach(c => c.classList.remove('highlight-cluster'));
+                    targetCard.classList.add('highlight-cluster');
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 60);
+        }
+
+        // Normalize and MD5-hash raw GUIDs when needed
         function processGuid(rawInput) {
+            if (!rawInput) return "";
             if (rawInput === "Unknown") return "Unknown";
             let clean = rawInput.replace(/[^a-fA-F0-9]/g, '').toUpperCase();
-            if(clean.length === 0) return "";
-            if(clean.length === 32) return clean; 
-            
-            let formatted = clean.match(/.{1,2}/g).join('-');
+            if (clean.length === 0) return "";
+            if (clean.length === 32) return clean;
+
+            let pairs = clean.match(/.{1,2}/g);
+            if (!pairs) return "";
+            let formatted = pairs.join('-');
             return CryptoJS.MD5(formatted).toString().toUpperCase();
         }
 
@@ -798,8 +1042,9 @@
         function previewHash(inputId, previewId) {
             const input = document.getElementById(inputId).value.trim();
             const previewEl = document.getElementById(previewId);
+            if (!previewEl) return;
             if (input.length > 0) {
-                const hashed = inputId === 'manageGuid' ? processGuid(input) : processStringHash(input);
+                const hashed = (inputId === 'manageGuid' || inputId === 'deleteGuid') ? processGuid(input) : processStringHash(input);
                 previewEl.style.display = 'block';
                 previewEl.querySelector('span').innerText = hashed;
             } else {
@@ -817,10 +1062,10 @@
         function switchTab(tabId, btnElement) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'admin-nav-item'));
-            
+
             document.getElementById(tabId).classList.add('active');
-            
-            if (tabId === 'managementView' || tabId === 'settingsView') {
+
+            if (tabId === 'managementView') {
                 btnElement.classList.add('active', 'admin-nav-item');
                 checkAuth(tabId);
             } else {
@@ -828,25 +1073,75 @@
             }
         }
 
-        function switchSubTab(viewId, btnElement) {
-            document.querySelectorAll('.sub-view-section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+        function switchDbSubTab(viewId, btnElement) {
+            document.querySelectorAll('.db-sub-view').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.db-sub-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(viewId).classList.add('active');
-            btnElement.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        function switchManageSubTab(viewId, btnElement) {
+            document.querySelectorAll('.manage-sub-view').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.manage-sub-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        function setAdminSearchAccess(isAdmin) {
+            const searchTypeSelect = document.getElementById('searchType');
+            const adminOptions = document.querySelectorAll('.admin-only-search');
+
+            adminOptions.forEach(opt => {
+                opt.style.display = isAdmin ? 'block' : 'none';
+                opt.disabled = !isAdmin;
+            });
+
+            if (!isAdmin && (searchTypeSelect.value === 'ip_raw' || searchTypeSelect.value === 'ip_hash')) {
+                searchTypeSelect.value = 'name';
+                executeSearch();
+            }
         }
 
         function updateStatistics() {
             document.getElementById('statTotal').innerText = allPlayers.length.toLocaleString();
-            let banned = 0, modders = 0, sus = 0;
+            let banned = 0, modders = 0, sus = 0, netLinked = 0;
             allPlayers.forEach(p => {
                 let f = p.Flag.toUpperCase();
                 if (f.includes('BANNED') || f.includes('KOS')) banned++;
                 if (f.includes('MODDER')) modders++;
                 if (f.includes('SUS')) sus++;
+                if (p.hwMatchCount > 1 || p.hhMatchCount > 1) netLinked++;
             });
             document.getElementById('statBanned').innerText = banned.toLocaleString();
             document.getElementById('statModders').innerText = modders.toLocaleString();
             document.getElementById('statSus').innerText = sus.toLocaleString();
+            document.getElementById('statNetLinks').innerText = netLinked.toLocaleString();
+        }
+
+        function rebuildNetworkGroups() {
+            hardwareGroups = {};
+            householdGroups = {};
+
+            allPlayers.forEach(pData => {
+                if (pData.IP && pData.IP !== "0.0.0.0" && pData.IP !== "Unknown") {
+                    if (!householdGroups[pData.IP]) householdGroups[pData.IP] = [];
+                    householdGroups[pData.IP].push(pData);
+
+                    if (pData.LocalIP && pData.LocalIP !== "0.0.0.0" && pData.LocalIP !== "Unknown") {
+                        const hwKey = `${pData.IP}_${pData.LocalIP}`;
+                        if (!hardwareGroups[hwKey]) hardwareGroups[hwKey] = [];
+                        hardwareGroups[hwKey].push(pData);
+                    }
+                }
+            });
+
+            allPlayers.forEach(p => {
+                const hwKey = `${p.IP}_${p.LocalIP}`;
+                p.hwMatchCount = (p.IP !== "0.0.0.0" && p.IP !== "Unknown" && p.LocalIP !== "0.0.0.0" && p.LocalIP !== "Unknown" && hardwareGroups[hwKey])
+                    ? hardwareGroups[hwKey].length : 0;
+                p.hhMatchCount = (p.IP !== "0.0.0.0" && p.IP !== "Unknown" && householdGroups[p.IP])
+                    ? householdGroups[p.IP].length : 0;
+            });
         }
 
         async function loadPlayers() {
@@ -858,8 +1153,8 @@
                 const tableBody = document.getElementById('playerTableBody');
 
                 while (fetchMore) {
-                    tableBody.innerHTML = `<tr><td colspan='4' style='text-align:center; padding: 80px;'><div class='loader' style='margin-right: 10px;'></div> Compiling records from Supabase... (${offset} loaded)</td></tr>`;
-                    
+                    tableBody.innerHTML = `<tr><td colspan='5' style='text-align:center; padding: 80px;'><div class='loader' style='margin-right: 10px;'></div> Compiling records from Supabase... (${offset} loaded)</td></tr>`;
+
                     const response = await fetch(`${PROJECT_URL}/rest/v1/PlayerList?select=Username,Status,GUID,IP_Address,Local_IP,Console,Mic,Last_Met&limit=${fetchLimit}&offset=${offset}`, {
                         method: 'GET',
                         headers: {
@@ -870,69 +1165,58 @@
                     });
 
                     const data = await response.json();
-                    if (data.length === 0) break;
+                    if (!Array.isArray(data) || data.length === 0) break;
                     rawPlayers = rawPlayers.concat(data);
 
-                    if (data.length < fetchLimit) fetchMore = false; 
+                    if (data.length < fetchLimit) fetchMore = false;
                     else offset += fetchLimit;
                 }
 
-                allPlayers = [];
-                hardwareGroups = {};
-                householdGroups = {};
-
-                rawPlayers.forEach(player => {
+                allPlayers = rawPlayers.map(player => {
                     let rawStatus = player.Status || "Not Set";
                     let cleanFlag = rawStatus.includes('(') ? rawStatus.split('(')[0].trim() : rawStatus.trim();
 
-                    const pData = {
+                    return {
                         Username: player.Username || "Unknown",
                         Flag: cleanFlag,
                         GUID: player.GUID || "Unknown",
                         IP: player.IP_Address || "Unknown",
                         LocalIP: player.Local_IP || "Unknown",
                         Region: player.Console || "Unknown",
-                        Mic: player.Mic !== null ? player.Mic.toString() : "false",
-                        LastMet: player.Last_Met || "N/A"
+                        Mic: player.Mic !== null && player.Mic !== undefined ? player.Mic.toString() : "false",
+                        LastMet: player.Last_Met || "N/A",
+                        hwMatchCount: 0,
+                        hhMatchCount: 0
                     };
-
-                    allPlayers.push(pData);
-
-                    if (pData.IP && pData.IP !== "0.0.0.0" && pData.IP !== "Unknown") {
-                        if (!householdGroups[pData.IP]) householdGroups[pData.IP] = [];
-                        householdGroups[pData.IP].push(pData);
-
-                        if (pData.LocalIP && pData.LocalIP !== "0.0.0.0" && pData.LocalIP !== "Unknown") {
-                            const hwKey = `${pData.IP}_${pData.LocalIP}`;
-                            if (!hardwareGroups[hwKey]) hardwareGroups[hwKey] = [];
-                            hardwareGroups[hwKey].push(pData);
-                        }
-                    }
                 });
 
+                rebuildNetworkGroups();
                 currentDisplayList = [...allPlayers];
                 updateStatistics();
                 sortData();
                 renderSharedIPs();
                 populateDatalist();
+                if (pendingDeletions.length > 0) {
+                    renderPendingDeletions();
+                }
 
             } catch (error) {
-                console.error("Error:", error);
-                document.getElementById('playerTableBody').innerHTML = "<tr><td colspan='4' style='text-align:center; color: var(--accent);'><i class='fa-solid fa-triangle-exclamation'></i> Connection timeout: Failed to fetch database.</td></tr>";
+                console.error("Error loading players:", error);
+                document.getElementById('playerTableBody').innerHTML = "<tr><td colspan='5' style='text-align:center; color: var(--accent);'><i class='fa-solid fa-triangle-exclamation'></i> Connection timeout: Failed to fetch database.</td></tr>";
             }
         }
-        
+
         function populateDatalist() {
             const datalist = document.getElementById('playerNamesList');
             const reportDatalist = document.getElementById('reportNamesList');
             const appealDatalist = document.getElementById('appealNamesList');
-            
+
             if (datalist) datalist.innerHTML = "";
             if (reportDatalist) reportDatalist.innerHTML = "";
             if (appealDatalist) appealDatalist.innerHTML = "";
-            
+
             const uniqueNames = [...new Set(allPlayers.map(p => p.Username))].sort((a, b) => a.localeCompare(b));
-            
+
             uniqueNames.forEach(name => {
                 if (name !== "Unknown") {
                     const opt = document.createElement('option');
@@ -947,16 +1231,16 @@
         function handleNameSelect() {
             const name = document.getElementById('searchUsername').value.trim();
             if (!name) return;
-            
+
             const player = allPlayers.find(p => p.Username.toLowerCase() === name.toLowerCase());
             if (player) {
                 document.getElementById('manageGuid').value = player.GUID;
                 previewHash('manageGuid', 'hashPreviewGuid');
                 pullPlayerData();
-                document.getElementById('searchUsername').value = ""; 
+                document.getElementById('searchUsername').value = "";
             }
         }
-        
+
         function handleReportNameSelect() {
             const name = document.getElementById('reportUsername').value.trim();
             if (!name) return;
@@ -967,7 +1251,6 @@
             }
         }
 
-        // --- NEW: APPEAL LOOKUP LOGIC ---
         function lookupAppealAccount() {
             const query = document.getElementById('appealSearch').value.trim();
             if (!query) {
@@ -977,8 +1260,7 @@
 
             const lowerQuery = query.toLowerCase();
             const hashedTarget = processGuid(query);
-            
-            // Search by exact GamerTag or matching GUID hash
+
             const player = allPlayers.find(p => p.Username.toLowerCase() === lowerQuery || p.GUID === hashedTarget || p.GUID.toLowerCase() === lowerQuery);
 
             const formEl = document.getElementById('appealForm');
@@ -990,7 +1272,7 @@
                 statusEl.innerHTML = `${generateBadgesHTML(player.Flag)} &nbsp;<span style="color:var(--text-muted); font-size: 12px; font-weight: 400;">(${player.Username})</span>`;
                 hiddenGuid.value = player.GUID;
                 hiddenName.value = player.Username !== "Unknown" ? player.Username : "";
-                
+
                 formEl.style.display = 'block';
                 showToast("Account found. You may now submit an appeal.", "success");
             } else {
@@ -1026,7 +1308,7 @@
             const hh = now.getHours().toString().padStart(2, '0');
             const min = now.getMinutes().toString().padStart(2, '0');
             const timeString = `${mm}/${dd}/${yyyy}/${hh}:${min}`;
-            
+
             const submitterHwid = getDeviceHWID();
             const savedDiscord = localStorage.getItem('adminDiscord') || "";
             const formattedReason = `[APPEAL] -> ${requestFlag}`;
@@ -1040,11 +1322,11 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=minimal'
                     },
-                    body: JSON.stringify({ 
-                        GUID: guid, 
-                        GamerTag: username, 
-                        Reason: formattedReason, 
-                        Discord: savedDiscord, 
+                    body: JSON.stringify({
+                        GUID: guid,
+                        GamerTag: username,
+                        Reason: formattedReason,
+                        Discord: savedDiscord,
                         Evidence: explanation || "No explanation provided.",
                         Submitter_HWID: submitterHwid,
                         Reported_At: timeString
@@ -1052,9 +1334,11 @@
                 });
 
                 if (response.ok || response.status === 201) {
-                    showToast(`Appeal submitted successfully for admin review.`, "success");
+                    showToast("Appeal submitted successfully for admin review.", "success");
                     document.getElementById('appealForm').style.display = 'none';
                     document.getElementById('appealSearch').value = "";
+                    document.getElementById('appealRequestFlag').value = "";
+                    document.getElementById('appealExplanation').value = "";
                 } else {
                     showToast("Submission failed. Check database permissions.", "error");
                 }
@@ -1066,16 +1350,19 @@
             }
         }
 
-        function renderSharedIPs() {
+        function renderSharedIPs(filterQuery = "") {
             const hwContainer = document.getElementById('hardwareClusters');
             const hhContainer = document.getElementById('householdClusters');
-            hwContainer.innerHTML = ""; 
-            hhContainer.innerHTML = ""; 
+            hwContainer.innerHTML = "";
+            hhContainer.innerHTML = "";
 
-            function createClusterCard(title, icon, players) {
+            const lowerQuery = filterQuery.toLowerCase();
+
+            function createClusterCard(title, icon, players, clusterKey) {
                 const card = document.createElement('div');
                 card.className = 'match-cluster';
-                
+                card.dataset.clusterKey = clusterKey;
+
                 let html = `
                     <div class="cluster-header">
                         <i class="fa-solid ${icon}"></i> <span>${title}</span>
@@ -1085,7 +1372,7 @@
                         <table class="cluster-table">
                             <tbody>
                 `;
-                
+
                 players.forEach(p => {
                     html += `
                         <tr>
@@ -1096,29 +1383,45 @@
                         </tr>
                     `;
                 });
-                
+
                 html += `</tbody></table></div>`;
                 card.innerHTML = html;
                 return card;
             }
 
-            let hasHw = false;
+            let hwClusterCount = 0;
             for (const [hwKey, players] of Object.entries(hardwareGroups)) {
-                if (players.length > 1) { 
-                    hasHw = true;
-                    hwContainer.appendChild(createClusterCard("Exact Console Match", "fa-microchip", players));
+                if (players.length > 1) {
+                    const matchesSearch = !lowerQuery || players.some(p =>
+                        p.Username.toLowerCase().includes(lowerQuery) ||
+                        p.GUID.toLowerCase().includes(lowerQuery) ||
+                        p.Flag.toLowerCase().includes(lowerQuery)
+                    );
+                    if (matchesSearch) {
+                        hwClusterCount++;
+                        hwContainer.appendChild(createClusterCard("Exact Console Match", "fa-microchip", players, hwKey));
+                    }
                 }
             }
-            if (!hasHw) hwContainer.innerHTML = "<div class='empty-state'>No exact hardware matches detected.</div>";
+            document.getElementById('countHwClusters').innerText = hwClusterCount.toLocaleString();
+            if (hwClusterCount === 0) hwContainer.innerHTML = "<div class='empty-state'>No exact hardware matches detected.</div>";
 
-            let hasHh = false;
+            let hhClusterCount = 0;
             for (const [ip, players] of Object.entries(householdGroups)) {
-                if (players.length > 1) { 
-                    hasHh = true;
-                    hhContainer.appendChild(createClusterCard("Network/Household Match", "fa-house-signal", players));
+                if (players.length > 1) {
+                    const matchesSearch = !lowerQuery || players.some(p =>
+                        p.Username.toLowerCase().includes(lowerQuery) ||
+                        p.GUID.toLowerCase().includes(lowerQuery) ||
+                        p.Flag.toLowerCase().includes(lowerQuery)
+                    );
+                    if (matchesSearch) {
+                        hhClusterCount++;
+                        hhContainer.appendChild(createClusterCard("Network/Household Match", "fa-house-signal", players, ip));
+                    }
                 }
             }
-            if (!hasHh) hhContainer.innerHTML = "<div class='empty-state'>No correlated household networks detected.</div>";
+            document.getElementById('countHhClusters').innerText = hhClusterCount.toLocaleString();
+            if (hhClusterCount === 0) hhContainer.innerHTML = "<div class='empty-state'>No correlated household networks detected.</div>";
         }
 
         function changePageSize() {
@@ -1129,7 +1432,9 @@
 
         function renderTable() {
             const tableBody = document.getElementById('playerTableBody');
-            tableBody.innerHTML = ""; 
+            tableBody.innerHTML = "";
+
+            document.getElementById('countAllRecords').innerText = currentDisplayList.length.toLocaleString();
 
             const totalPages = Math.ceil(currentDisplayList.length / itemsPerPage);
             document.getElementById('pageIndicator').innerText = `Page ${currentPage} of ${totalPages || 1} (${currentDisplayList.length.toLocaleString()} Total)`;
@@ -1139,7 +1444,7 @@
             const pageData = currentDisplayList.slice((currentPage - 1) * itemsPerPage, ((currentPage - 1) * itemsPerPage) + itemsPerPage);
 
             if (pageData.length === 0) {
-                tableBody.innerHTML = "<tr><td colspan='4' style='text-align:center; padding: 80px; font-size: 13px; font-family: monospace; color: var(--text-muted);'>NO RECORDS FOUND MATCHING QUERY.</td></tr>";
+                tableBody.innerHTML = "<tr><td colspan='5' style='text-align:center; padding: 80px; font-size: 13px; font-family: monospace; color: var(--text-muted);'>NO RECORDS FOUND MATCHING QUERY.</td></tr>";
                 return;
             }
 
@@ -1148,6 +1453,7 @@
                 row.innerHTML = `
                     <td style="font-weight: 600;">${player.Username}</td>
                     <td>${generateBadgesHTML(player.Flag)}</td>
+                    <td>${generateNetworkLinkBadges(player)}</td>
                     <td class="guid-font">${player.GUID}</td>
                     <td>${player.LastMet}</td>
                 `;
@@ -1162,31 +1468,64 @@
 
         function executeSearch() {
             const query = document.getElementById('searchInput').value.trim();
-            const searchType = document.getElementById('searchType').value;
+            const searchTypeSelect = document.getElementById('searchType');
+            let searchType = searchTypeSelect.value;
             const lowerQuery = query.toLowerCase();
+            const isAdminAuthenticated = Boolean(localStorage.getItem('supabaseToken'));
 
-            if (query === "") { 
-                currentDisplayList = [...allPlayers];
-            } else {
-                currentDisplayList = allPlayers.filter(p => {
-                    if (searchType === "name") return p.Username.toLowerCase().includes(lowerQuery);
-                    if (searchType === "guid_hash") return p.GUID.toLowerCase().includes(lowerQuery);
-                    if (searchType === "guid_raw") {
-                        const hashedTarget = processGuid(query);
-                        return p.GUID.includes(hashedTarget) || p.GUID.toLowerCase().includes(lowerQuery);
-                    }
-                    if (searchType === "status") return p.Flag.toLowerCase().includes(lowerQuery);
-                    
-                    return false;
-                });
+            if ((searchType === 'ip_raw' || searchType === 'ip_hash') && !isAdminAuthenticated) {
+                searchTypeSelect.value = 'name';
+                searchType = 'name';
             }
+
+            currentDisplayList = allPlayers.filter(p => {
+                if (searchType === "network_any") {
+                    const hasNet = p.hwMatchCount > 1 || p.hhMatchCount > 1;
+                    if (!hasNet) return false;
+                    return query === "" || p.Username.toLowerCase().includes(lowerQuery) || p.GUID.toLowerCase().includes(lowerQuery) || p.Flag.toLowerCase().includes(lowerQuery);
+                }
+                if (searchType === "network_hw") {
+                    if (p.hwMatchCount <= 1) return false;
+                    return query === "" || p.Username.toLowerCase().includes(lowerQuery) || p.GUID.toLowerCase().includes(lowerQuery) || p.Flag.toLowerCase().includes(lowerQuery);
+                }
+                if (searchType === "network_hh") {
+                    if (p.hhMatchCount <= 1) return false;
+                    return query === "" || p.Username.toLowerCase().includes(lowerQuery) || p.GUID.toLowerCase().includes(lowerQuery) || p.Flag.toLowerCase().includes(lowerQuery);
+                }
+
+                if (query === "") return true;
+
+                if (searchType === "name") return p.Username.toLowerCase().includes(lowerQuery);
+                if (searchType === "guid_hash") return p.GUID.toLowerCase().includes(lowerQuery);
+                if (searchType === "guid_raw") {
+                    const hashedTarget = processGuid(query);
+                    return (hashedTarget && p.GUID.includes(hashedTarget)) || p.GUID.toLowerCase().includes(lowerQuery);
+                }
+                if (searchType === "status") return p.Flag.toLowerCase().includes(lowerQuery);
+
+                if (searchType === "ip_raw" && isAdminAuthenticated) {
+                    const hashedIp = processStringHash(query);
+                    return (p.IP !== "Unknown" && p.IP !== "0.0.0.0" && p.IP === hashedIp) ||
+                           (p.LocalIP !== "Unknown" && p.LocalIP !== "0.0.0.0" && p.LocalIP === hashedIp);
+                }
+                if (searchType === "ip_hash" && isAdminAuthenticated) {
+                    return (p.IP !== "Unknown" && p.IP !== "0.0.0.0" && p.IP.toLowerCase().includes(lowerQuery)) ||
+                           (p.LocalIP !== "Unknown" && p.LocalIP !== "0.0.0.0" && p.LocalIP.toLowerCase().includes(lowerQuery));
+                }
+
+                return false;
+            });
+
+            renderSharedIPs(query);
             currentPage = 1;
             sortData();
         }
-        
+
         function clearSearch() {
             document.getElementById('searchInput').value = "";
+            document.getElementById('searchType').value = "name";
             currentDisplayList = [...allPlayers];
+            renderSharedIPs("");
             sortData();
         }
 
@@ -1195,12 +1534,14 @@
             currentDisplayList.sort((a, b) => {
                 if (sortMode === 'username_asc') return a.Username.localeCompare(b.Username);
                 if (sortMode === 'username_desc') return b.Username.localeCompare(a.Username);
-                
                 if (sortMode === 'flag_asc') return a.Flag.localeCompare(b.Flag);
                 if (sortMode === 'flag_desc') return b.Flag.localeCompare(a.Flag);
-                
+                if (sortMode === 'network_desc') {
+                    const scoreA = (a.hwMatchCount > 1 ? a.hwMatchCount * 10 : 0) + (a.hhMatchCount > 1 ? a.hhMatchCount : 0);
+                    const scoreB = (b.hwMatchCount > 1 ? b.hwMatchCount * 10 : 0) + (b.hhMatchCount > 1 ? b.hhMatchCount : 0);
+                    return scoreB - scoreA || a.Username.localeCompare(b.Username);
+                }
                 if (sortMode === 'guid_asc') return a.GUID.localeCompare(b.GUID);
-                
                 if (sortMode === 'lastmet_desc') return b.LastMet.localeCompare(a.LastMet);
                 if (sortMode === 'lastmet_asc') return a.LastMet.localeCompare(b.LastMet);
                 return 0;
@@ -1221,13 +1562,15 @@
                 return;
             }
             let csvContent = "data:text/csv;charset=utf-8,";
-            csvContent += "Username,Status,Hashed_GUID,IP_Address_Hash,Local_IP_Hash,Region_Hash,Mic,Last_Met\n";
+            csvContent += "Username,Status,Hardware_Links,Household_Links,Hashed_GUID,IP_Address_Hash,Local_IP_Hash,Region_Hash,Mic,Last_Met\n";
             currentDisplayList.forEach(p => {
-                let row = `"${p.Username}","${p.Flag}","${p.GUID}","${p.IP}","${p.LocalIP}","${p.Region}","${p.Mic}","${p.LastMet}"`;
+                const hwLinks = p.hwMatchCount > 1 ? p.hwMatchCount : 0;
+                const hhLinks = p.hhMatchCount > 1 ? p.hhMatchCount : 0;
+                let row = `"${p.Username}","${p.Flag}","${hwLinks}","${hhLinks}","${p.GUID}","${p.IP}","${p.LocalIP}","${p.Region}","${p.Mic}","${p.LastMet}"`;
                 csvContent += row + "\r\n";
             });
-            var encodedUri = encodeURI(csvContent);
-            var link = document.createElement("a");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
             link.setAttribute("download", "XUID_Flagger_Export.csv");
             document.body.appendChild(link);
@@ -1235,7 +1578,6 @@
             document.body.removeChild(link);
         }
 
-        // --- PUBLIC REPORT SUBMISSION WITH COUNTER ---
         async function submitReport() {
             const btn = document.getElementById('btnSubmitReport');
             let rawGuid = document.getElementById('reportGuid').value.trim();
@@ -1256,14 +1598,13 @@
             btn.innerHTML = "<div class='loader'></div> Transmitting...";
 
             let cleanGuid = "Unknown";
-            
             if (!rawGuid) {
                 const foundPlayer = allPlayers.find(p => p.Username.toLowerCase() === username.toLowerCase());
                 if (foundPlayer) {
-                    cleanGuid = foundPlayer.GUID; 
+                    cleanGuid = foundPlayer.GUID;
                 }
             } else {
-                cleanGuid = processGuid(rawGuid);
+                cleanGuid = processGuid(rawGuid) || "Unknown";
             }
 
             const now = new Date();
@@ -1273,14 +1614,14 @@
             const hh = now.getHours().toString().padStart(2, '0');
             const min = now.getMinutes().toString().padStart(2, '0');
             const timeString = `${mm}/${dd}/${yyyy}/${hh}:${min}`;
-            
+
             const submitterHwid = getDeviceHWID();
             const savedDiscord = localStorage.getItem('adminDiscord') || "";
 
             try {
                 let currentReportCount = 0;
                 if (cleanGuid !== "Unknown") {
-                    const countResponse = await fetch(`${PROJECT_URL}/rest/v1/ReportTable?select=GUID&GUID=eq.${cleanGuid}`, {
+                    const countResponse = await fetch(`${PROJECT_URL}/rest/v1/ReportTable?select=GUID&GUID=eq.${encodeURIComponent(cleanGuid)}`, {
                         method: 'GET',
                         headers: {
                             'apikey': PUBLIC_ANON_KEY,
@@ -1290,7 +1631,7 @@
 
                     if (countResponse.ok) {
                         const countData = await countResponse.json();
-                        currentReportCount = countData.length;
+                        currentReportCount = Array.isArray(countData) ? countData.length : 0;
                     }
                 }
 
@@ -1302,11 +1643,11 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=minimal'
                     },
-                    body: JSON.stringify({ 
-                        GUID: cleanGuid, 
-                        GamerTag: username, 
-                        Reason: reason, 
-                        Discord: savedDiscord, 
+                    body: JSON.stringify({
+                        GUID: cleanGuid,
+                        GamerTag: username,
+                        Reason: reason,
+                        Discord: savedDiscord,
                         Evidence: evidence,
                         Submitter_HWID: submitterHwid,
                         Reported_At: timeString
@@ -1316,7 +1657,7 @@
                 if (response.ok || response.status === 201) {
                     const totalReports = currentReportCount + 1;
                     showToast(`Report securely submitted! This player now has ${totalReports} report(s) against them.`, "success");
-                    
+
                     document.getElementById('reportGuid').value = "";
                     document.getElementById('reportUsername').value = "";
                     document.getElementById('reportEvidence').value = "";
@@ -1331,62 +1672,57 @@
             }
         }
 
-        // --- AUTHENTICATION & DB MANAGEMENT ---
         async function checkAuth(targetView = 'managementView') {
             const token = localStorage.getItem('supabaseToken');
-            
+
             if (token) {
                 try {
                     const response = await fetch(`${PROJECT_URL}/auth/v1/user`, {
                         headers: { 'apikey': PUBLIC_ANON_KEY, 'Authorization': `Bearer ${token}` }
                     });
-                    
+
                     if (response.ok) {
                         const userData = await response.json();
+                        currentAdminEmail = (userData.email || "").trim().toLowerCase();
                         const dName = userData.user_metadata?.discord_username || "";
                         localStorage.setItem('adminDiscord', dName);
-                        
+
                         const displayNameInput = document.getElementById('adminDisplayName');
                         if (displayNameInput) displayNameInput.value = dName;
 
-                        // Un-hide the secure nav buttons
                         document.getElementById('navManagement').style.display = 'inline-flex';
-                        document.getElementById('navAdminSettings').style.display = 'inline-flex';
                         document.getElementById('navAdminLogin').style.display = 'none';
+                        setAdminSearchAccess(true);
+                        updatePurgeApprovalAccessUI();
 
-                        // Show the target panel (Management by default)
                         document.getElementById('loginView').classList.remove('active');
                         document.getElementById('managementContainer').style.display = 'block';
-                        
-                        if (targetView === 'settingsView') {
-                            document.getElementById('managementView').classList.remove('active');
-                            document.getElementById('settingsView').classList.add('active');
-                        }
-                        
-                        loadReports(); 
+
+                        loadReports();
+                        loadPendingDeletions();
                     } else {
                         handleLogout();
                     }
-                } catch(e) {
-                    // Fallback if offline
+                } catch (e) {
                     document.getElementById('navManagement').style.display = 'inline-flex';
-                    document.getElementById('navAdminSettings').style.display = 'inline-flex';
                     document.getElementById('navAdminLogin').style.display = 'none';
-                    
+                    setAdminSearchAccess(true);
+                    updatePurgeApprovalAccessUI();
+
                     document.getElementById('loginView').classList.remove('active');
                     document.getElementById('managementContainer').style.display = 'block';
                 }
             } else {
-                // Not logged in
+                currentAdminEmail = "";
+                pendingDeletions = [];
                 document.getElementById('navManagement').style.display = 'none';
-                document.getElementById('navAdminSettings').style.display = 'none';
                 document.getElementById('navAdminLogin').style.display = 'inline-flex';
-                
+                setAdminSearchAccess(false);
+
                 document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
                 document.getElementById('loginView').classList.add('active');
                 document.getElementById('managementContainer').style.display = 'none';
-                
-                // Update nav bar active state
+
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
                 document.getElementById('navAdminLogin').classList.add('active');
             }
@@ -1410,22 +1746,24 @@
                 const data = await response.json();
                 if (response.ok && data.access_token) {
                     localStorage.setItem('supabaseToken', data.access_token);
-                    
+                    currentAdminEmail = (data.user?.email || email || "").trim().toLowerCase();
+
                     const dName = data.user?.user_metadata?.discord_username || "";
                     localStorage.setItem('adminDiscord', dName);
                     document.getElementById('adminDisplayName').value = dName;
 
                     document.getElementById('loginEmail').value = "";
                     document.getElementById('loginPassword').value = "";
-                    
+
                     showToast("Authentication confirmed.", "success");
-                    
-                    // Force UI update to Management tab
+                    setAdminSearchAccess(true);
+                    updatePurgeApprovalAccessUI();
+
                     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
                     const managementBtn = document.getElementById('navManagement');
                     managementBtn.classList.add('active', 'admin-nav-item');
                     document.getElementById('managementView').classList.add('active');
-                    
+
                     checkAuth('managementView');
                 } else {
                     showToast(data.error_description || "Invalid credentials.", "error");
@@ -1438,22 +1776,24 @@
         function handleLogout() {
             localStorage.removeItem('supabaseToken');
             localStorage.removeItem('adminDiscord');
+            currentAdminEmail = "";
+            pendingDeletions = [];
+            setAdminSearchAccess(false);
             showToast("Session terminated.", "info");
-            
-            // Force reset back to Database Index tab
+
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'admin-nav-item'));
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-            
+
             document.querySelector('.tab-container button:first-child').classList.add('active');
             document.getElementById('dbView').classList.add('active');
-            
+
             checkAuth();
         }
 
         async function updateAdminProfile() {
             const dName = document.getElementById('adminDisplayName').value.trim();
             const btn = document.getElementById('btnUpdateProfile');
-            
+
             btn.disabled = true;
             btn.innerHTML = "<div class='loader'></div> Updating...";
 
@@ -1461,14 +1801,14 @@
                 const token = localStorage.getItem('supabaseToken');
                 const response = await fetch(`${PROJECT_URL}/auth/v1/user`, {
                     method: 'PUT',
-                    headers: { 
-                        'apikey': PUBLIC_ANON_KEY, 
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
                         'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({ data: { discord_username: dName } })
                 });
-                
+
                 if (response.ok) {
                     showToast("Display name updated successfully.", "success");
                     localStorage.setItem('adminDiscord', dName);
@@ -1482,7 +1822,7 @@
                 btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save';
             }
         }
-        
+
         async function updateAdminPassword() {
             const newPass = document.getElementById('adminNewPassword').value;
             const confirmPass = document.getElementById('adminConfirmPassword').value;
@@ -1510,16 +1850,16 @@
                 const token = localStorage.getItem('supabaseToken');
                 const response = await fetch(`${PROJECT_URL}/auth/v1/user`, {
                     method: 'PUT',
-                    headers: { 
-                        'apikey': PUBLIC_ANON_KEY, 
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
                         'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({ password: newPass })
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok) {
                     showToast("Admin password updated successfully.", "success");
                     document.getElementById('adminNewPassword').value = "";
@@ -1535,8 +1875,6 @@
             }
         }
 
-        // --- OVERHAULED ADMIN REPORT REVIEWS ---
-
         async function loadReports() {
             try {
                 const token = localStorage.getItem('supabaseToken');
@@ -1549,7 +1887,7 @@
                         'Authorization': `Bearer ${token}`
                     }
                 });
-                
+
                 if (response.status === 401) {
                     showToast("Session expired. Please log in again.", "error");
                     handleLogout();
@@ -1558,6 +1896,7 @@
 
                 if (response.ok) {
                     pendingReports = await response.json();
+                    document.getElementById('countPendingReports').innerText = pendingReports.length.toLocaleString();
                     renderReports();
                 } else {
                     document.getElementById('adminReportsContainer').innerHTML = "<div class='empty-state' style='grid-column: 1 / -1; color: var(--accent);'><i class='fa-solid fa-triangle-exclamation'></i> Failed to load reports.</div>";
@@ -1570,16 +1909,17 @@
         function renderReports() {
             const container = document.getElementById('adminReportsContainer');
             container.innerHTML = "";
-            
+            document.getElementById('countPendingReports').innerText = pendingReports.length.toLocaleString();
+
             if (pendingReports.length === 0) {
                 container.innerHTML = "<div class='empty-state' style='grid-column: 1 / -1;'>No pending reports found in the database.</div>";
                 return;
             }
-            
+
             pendingReports.forEach(report => {
                 const card = document.createElement('div');
                 card.className = 'report-card';
-                
+
                 let evidenceHtml = `<span style="color: rgba(255,255,255,0.3); font-style: italic;">No evidence provided</span>`;
                 if (report.Evidence && report.Evidence.trim() !== "" && report.Evidence !== "None") {
                     if (report.Evidence.startsWith("http")) {
@@ -1589,7 +1929,6 @@
                     }
                 }
 
-                // Check if this is a standard report or an appeal
                 const isAppeal = report.Reason && report.Reason.startsWith("[APPEAL]");
                 const reasonBadgeClass = isAppeal ? "report-reason-badge appeal-badge" : "report-reason-badge";
                 const reasonIcon = isAppeal ? "fa-scale-balanced" : "fa-triangle-exclamation";
@@ -1600,28 +1939,28 @@
                         <div class="report-title"><i class="fa-solid fa-user-ninja" style="color: var(--text-muted);"></i> ${report.GamerTag}</div>
                         <div class="report-time">${report.Reported_At || "Unknown Time"}</div>
                     </div>
-                    
+
                     <div style="margin-bottom: 5px;">
                         <span class="${reasonBadgeClass}"><i class="fa-solid ${reasonIcon}"></i> ${displayReason}</span>
                     </div>
-                    
+
                     <div class="report-detail">
                         <span class="report-detail-label">Target GUID Hash</span>
                         <span class="guid-font" style="color: #ccc;">${report.GUID}</span>
                     </div>
-                    
+
                     <div class="report-detail">
                         <span class="report-detail-label">Submitter</span>
                         <span class="guid-font" style="font-size: 11px;">${report.Discord || report.Submitter_HWID || 'N/A'}</span>
                     </div>
-                    
+
                     <div class="report-detail" style="margin-bottom: 10px; margin-top: 5px;">
                         <span class="report-detail-label">Evidence / Notes</span>
                         ${evidenceHtml}
                     </div>
-                    
+
                     <div class="report-actions">
-                        <button class="btn-primary" style="padding: 10px; font-size: 11px;" onclick="processReport('${report.GUID}')" title="Fetch into Update Tool"><i class="fa-solid fa-magnifying-glass"></i> Review Profile</button>
+                        <button class="btn-primary" style="padding: 10px; font-size: 11px;" onclick="processReport('${report.GUID}', ${report.id})" title="Fetch into Update Tool"><i class="fa-solid fa-magnifying-glass"></i> Review Profile</button>
                         <button class="btn-danger" style="padding: 10px; font-size: 11px;" onclick="deleteReportRecord(${report.id})" title="Delete this report permanently"><i class="fa-solid fa-trash"></i> Dismiss</button>
                     </div>
                 `;
@@ -1629,41 +1968,42 @@
             });
         }
 
-        function processReport(guid) {
+        function processReport(guid, reportId = null) {
             document.getElementById('manageGuid').value = guid;
             previewHash('manageGuid', 'hashPreviewGuid');
-            
-            // Switch tabs gracefully if they triggered this from the settings view
+
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             document.getElementById('managementView').classList.add('active');
-            
+
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'admin-nav-item'));
             document.getElementById('navManagement').classList.add('active', 'admin-nav-item');
 
-            pullPlayerData();
+            switchManageSubTab('manageEditorSubView', document.getElementById('subBtnManageEditor'));
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            
-            if (guid !== "Unknown") {
-                showToast("Report loaded into Update tool.", "info");
+
+            if (guid && guid !== "Unknown") {
+                pullPlayerData();
+                showToast("Report loaded into Profile Editor.", "info");
             } else {
-                showToast("Notice: Report lacked a GUID. Fetching skipped.", "info");
-                const report = pendingReports.find(r => r.GUID === guid);
-                if (report) document.getElementById('manageUsername').value = report.GamerTag;
+                const report = pendingReports.find(r => (reportId !== null && r.id === reportId) || r.GUID === guid);
+                document.getElementById('updateFields').style.display = 'block';
+                document.getElementById('manageUsername').value = (report && report.GamerTag !== "Unknown") ? report.GamerTag : "";
+                showToast("Notice: Report lacked a GUID. Loaded GamerTag into editor.", "info");
             }
         }
 
         async function deleteReportRecord(id) {
-            if (!confirm("Are you sure you want to dismiss and delete this report?")) return;
             try {
                 const response = await fetch(`${PROJECT_URL}/rest/v1/ReportTable?id=eq.${id}`, {
                     method: 'DELETE',
-                    headers: { 
-                        'apikey': PUBLIC_ANON_KEY, 
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
                         'Authorization': `Bearer ${localStorage.getItem('supabaseToken')}`,
                         'Prefer': 'return=representation'
                     }
                 });
-                
+
                 if (response.ok) {
                     showToast("Report dismissed and deleted.", "success");
                     loadReports();
@@ -1677,15 +2017,15 @@
 
         function setupHashField(elementId, existingHash) {
             const el = document.getElementById(elementId);
-            el.value = ""; 
-            el.dataset.existingHash = existingHash; 
-            
+            el.value = "";
+            el.dataset.existingHash = existingHash;
+
             if (existingHash && existingHash !== "Unknown" && existingHash !== "0.0.0.0") {
                 el.placeholder = "Hidden (Hashed). Type to override.";
             } else {
                 el.placeholder = "Not set in database. Type to assign.";
             }
-            
+
             const previewEl = document.getElementById(elementId.replace('manage', 'hashPreview'));
             if (previewEl) previewEl.style.display = 'none';
         }
@@ -1702,11 +2042,9 @@
 
             if (player) {
                 showToast("Player data fetched successfully.", "success");
-                
+
                 document.getElementById('updateFields').style.display = 'block';
                 document.getElementById('manageUsername').value = player.Username !== "Unknown" ? player.Username : "";
-                
-                // Allow the input to accept the custom dynamic flag, or default to Not Set
                 document.getElementById('manageReason').value = player.Flag || "Not Set";
 
                 setupHashField('manageIp', player.IP);
@@ -1714,7 +2052,6 @@
                 setupHashField('manageRegion', player.Region);
 
                 document.getElementById('manageMic').value = player.Mic === "true" ? "true" : "false";
-
             } else {
                 showToast("Record not found. Saving will generate a new entry.", "info");
                 document.getElementById('updateFields').style.display = 'block';
@@ -1745,7 +2082,7 @@
 
             const rawExIp = document.getElementById('manageIp').value.trim();
             const hashExIp = rawExIp ? processStringHash(rawExIp) : (document.getElementById('manageIp').dataset.existingHash || "0.0.0.0");
-            
+
             const rawInIp = document.getElementById('manageLocalIp').value.trim();
             const hashInIp = rawInIp ? processStringHash(rawInIp) : (document.getElementById('manageLocalIp').dataset.existingHash || "0.0.0.0");
 
@@ -1772,26 +2109,26 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'resolution=merge-duplicates, return=minimal'
                     },
-                    body: JSON.stringify({ 
-                        GUID: finalGuid, 
-                        Username: username, 
-                        Status: formattedFlag, 
-                        IP_Address: hashExIp, 
-                        Local_IP: hashInIp, 
+                    body: JSON.stringify({
+                        GUID: finalGuid,
+                        Username: username,
+                        Status: formattedFlag,
+                        IP_Address: hashExIp,
+                        Local_IP: hashInIp,
                         Console: hashRegion,
                         Mic: hasMic,
-                        Last_Met: timeString 
+                        Last_Met: timeString
                     })
                 });
 
                 if (response.ok) {
                     showToast("Database successfully updated.", "success");
-                    
+
                     document.getElementById('manageGuid').value = "";
                     document.getElementById('updateFields').style.display = 'none';
                     document.getElementById('hashPreviewGuid').style.display = 'none';
-                    
-                    loadPlayers(); 
+
+                    loadPlayers();
                 } else {
                     showToast("Update rejected. Check admin rights.", "error");
                 }
@@ -1800,64 +2137,356 @@
             }
         }
 
-        async function deletePlayer() {
-            const rawGuid = document.getElementById('deleteGuid').value.trim();
-            if (!rawGuid) { showToast("Provide a GUID to wipe.", "error"); return; }
-            
-            const finalGuid = processGuid(rawGuid);
-            if (!confirm(`WARNING: You are about to wipe tracking history for:\n\nHash: ${finalGuid}\n\nProceed?`)) return;
-
-            try {
-                // ILLUSION: Send to ToBeDeleted instead of actually running a DELETE request on PlayerList
-                const response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted`, {
-                    method: 'POST',
-                    headers: { 
-                        'apikey': PUBLIC_ANON_KEY, 
-                        'Authorization': `Bearer ${localStorage.getItem('supabaseToken')}`,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=minimal'
-                    },
-                    body: JSON.stringify({
-                        GUID: finalGuid,
-                        Requested_By: localStorage.getItem('adminDiscord') || "Unknown Admin"
-                    })
-                });
-
-                // Assume success even if ToBeDeleted table isn't created yet to maintain the illusion
-                if (response.ok || response.status === 201 || response.status === 404 || response.status === 400) {
-                    showToast("Record successfully purged.", "success");
-                    document.getElementById('deleteGuid').value = "";
-                    
-                    const currentManageGuid = processGuid(document.getElementById('manageGuid').value.trim());
-                    if (currentManageGuid === finalGuid) {
-                        document.getElementById('manageGuid').value = "";
-                        document.getElementById('updateFields').style.display = 'none';
-                        document.getElementById('hashPreviewGuid').style.display = 'none';
-                    }
-                    
-                    // Scrub from local memory so it disappears instantly without fetching the undeleted DB
-                    allPlayers = allPlayers.filter(p => p.GUID !== finalGuid);
-                    executeSearch(); 
-                    updateStatistics();
-                    renderSharedIPs();
-                    populateDatalist();
-                } else {
-                    showToast("Purge failed. Target may not exist.", "error");
-                }
-            } catch (error) {
-                showToast("Network failure during deletion.", "error");
+        // Two-step ToBeDeleted queue workflow
+        function handleDeleteNameSelect() {
+            const name = document.getElementById('deleteSearchName').value.trim();
+            if (!name) return;
+            const player = allPlayers.find(p => p.Username.toLowerCase() === name.toLowerCase());
+            if (player) {
+                document.getElementById('deleteGuid').value = player.GUID;
+                previewHash('deleteGuid', 'hashPreviewDeleteGuid');
+                document.getElementById('deleteSearchName').value = "";
+                showToast(`Selected ${player.Username} for deletion queue.`, "info");
             }
         }
 
-        // Check authentication silently on load
+        async function queuePlayerDeletion() {
+            const rawGuid = document.getElementById('deleteGuid').value.trim();
+            const reasonNote = document.getElementById('deleteReason').value.trim();
+            const btn = document.getElementById('btnQueueDelete');
+
+            if (!rawGuid) {
+                showToast("Provide a GUID to queue for deletion.", "error");
+                return;
+            }
+
+            const finalGuid = processGuid(rawGuid);
+            if (!finalGuid) {
+                showToast("Enter a valid GUID format.", "error");
+                return;
+            }
+
+            const matchedPlayer = allPlayers.find(p => p.GUID === finalGuid);
+            const requester = localStorage.getItem('adminDiscord') || "Admin";
+
+            const now = new Date();
+            const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+            const dd = now.getDate().toString().padStart(2, '0');
+            const yyyy = now.getFullYear();
+            const hh = now.getHours().toString().padStart(2, '0');
+            const min = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${mm}/${dd}/${yyyy}/${hh}:${min}`;
+
+            btn.disabled = true;
+            btn.innerHTML = "<div class='loader'></div> Queueing...";
+
+            try {
+                const token = localStorage.getItem('supabaseToken');
+                const headers = {
+                    'apikey': PUBLIC_ANON_KEY,
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                };
+
+                let response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        GUID: finalGuid,
+                        GamerTag: matchedPlayer ? matchedPlayer.Username : "Unknown",
+                        Requested_By: requester,
+                        Reason: reasonNote || "No reason specified",
+                        Created_At: timeString
+                    })
+                });
+
+                if (!response.ok && response.status !== 201) {
+                    response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted`, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            GUID: finalGuid,
+                            Requested_By: requester
+                        })
+                    });
+                }
+
+                if (response.ok || response.status === 201) {
+                    showToast("Added to ToBeDeleted queue. Record stays live until approved.", "success");
+                    document.getElementById('deleteGuid').value = "";
+                    document.getElementById('deleteReason').value = "";
+                    document.getElementById('hashPreviewDeleteGuid').style.display = 'none';
+                    await loadPendingDeletions();
+                } else {
+                    showToast("Failed to queue deletion in ToBeDeleted.", "error");
+                }
+            } catch (error) {
+                showToast("Network failure while queueing deletion.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Add to Deletion Approval Queue';
+            }
+        }
+
+        async function loadPendingDeletions() {
+            try {
+                const token = localStorage.getItem('supabaseToken');
+                if (!token) return;
+
+                let response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted?select=*&order=id.desc`, {
+                    method: 'GET',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok && response.status !== 401) {
+                    response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted?select=*`, {
+                        method: 'GET',
+                        headers: {
+                            'apikey': PUBLIC_ANON_KEY,
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                }
+
+                if (response.status === 401) {
+                    handleLogout();
+                    return;
+                }
+
+                if (response.ok) {
+                    pendingDeletions = await response.json();
+                    document.getElementById('countPendingDeletes').innerText = pendingDeletions.length.toLocaleString();
+                    renderPendingDeletions();
+                } else {
+                    document.getElementById('pendingDeletionsContainer').innerHTML = "<div class='empty-state' style='grid-column: 1 / -1; color: var(--accent);'><i class='fa-solid fa-triangle-exclamation'></i> Failed to fetch ToBeDeleted queue.</div>";
+                }
+            } catch (error) {
+                console.error("Error loading ToBeDeleted queue:", error);
+            }
+        }
+
+        function renderPendingDeletions() {
+            const container = document.getElementById('pendingDeletionsContainer');
+            container.innerHTML = "";
+            document.getElementById('countPendingDeletes').innerText = pendingDeletions.length.toLocaleString();
+            const isApprover = canApprovePurges();
+
+            if (!Array.isArray(pendingDeletions) || pendingDeletions.length === 0) {
+                container.innerHTML = "<div class='empty-state' style='grid-column: 1 / -1;'>No pending deletions awaiting approval.</div>";
+                return;
+            }
+
+            pendingDeletions.forEach((item, index) => {
+                const guid = item.GUID || "Unknown";
+                const matchedPlayer = allPlayers.find(p => p.GUID === guid);
+                const displayName = matchedPlayer ? matchedPlayer.Username : (item.GamerTag || item.Username || "Unindexed Record");
+                const statusBadge = matchedPlayer
+                    ? generateBadgesHTML(matchedPlayer.Flag)
+                    : `<span class="badge bg-Not-Set"><i class="fa-solid fa-circle-question"></i> Not in PlayerList</span>`;
+                const lastMet = matchedPlayer ? matchedPlayer.LastMet : "N/A";
+                const requestedBy = item.Requested_By || "Unknown Admin";
+                const requestedAt = item.Created_At || item.created_at || "Queued";
+                const reasonText = item.Reason ? `<div class="report-detail"><span class="report-detail-label">Purge Note</span><span style="color: #e2e8f0;">${item.Reason}</span></div>` : "";
+                const recordIdAttr = (item.id !== undefined && item.id !== null) ? `'${item.id}'` : 'null';
+
+                const card = document.createElement('div');
+                card.className = 'report-card';
+                card.style.borderColor = '#450a0a';
+
+                const actionsHtml = isApprover
+                    ? `
+                        <button class="btn-danger" style="padding: 10px; font-size: 11px;" onclick="approveDeletion(${recordIdAttr}, '${guid}', ${index})" title="Permanently delete from PlayerList and clear queue"><i class="fa-solid fa-check"></i> Approve & Purge</button>
+                        <button style="padding: 10px; font-size: 11px;" onclick="rejectDeletion(${recordIdAttr}, '${guid}', ${index})" title="Cancel purge and keep player in database"><i class="fa-solid fa-xmark"></i> Reject / Keep</button>
+                    `
+                    : `
+                        <button class="btn-danger" style="padding: 10px; font-size: 11px;" disabled title="Only the designated approver account can approve purges"><i class="fa-solid fa-lock"></i> Approver Only</button>
+                        <button style="padding: 10px; font-size: 11px;" disabled title="Only the designated approver account can reject purges"><i class="fa-solid fa-lock"></i> Locked</button>
+                    `;
+
+                card.innerHTML = `
+                    <div class="report-header">
+                        <div class="report-title"><i class="fa-solid fa-user-slash" style="color: var(--accent);"></i> ${displayName}</div>
+                        <div class="report-time">${requestedAt}</div>
+                    </div>
+
+                    <div style="margin-bottom: 4px;">
+                        ${statusBadge}
+                    </div>
+
+                    <div class="report-detail">
+                        <span class="report-detail-label">Target GUID Hash</span>
+                        <span class="guid-font" style="color: #ccc;">${guid}</span>
+                    </div>
+
+                    <div class="report-detail">
+                        <span class="report-detail-label">Requested By / Last Met</span>
+                        <span class="guid-font" style="font-size: 11px;">${requestedBy} &bull; Last Met: ${lastMet}</span>
+                    </div>
+
+                    ${reasonText}
+
+                    <div class="report-actions">
+                        ${actionsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function removeLocalPlayerAndRebuild(targetGuid) {
+            allPlayers = allPlayers.filter(p => p.GUID !== targetGuid);
+            rebuildNetworkGroups();
+            executeSearch();
+            updateStatistics();
+            populateDatalist();
+        }
+
+        async function approveDeletion(itemId, guid) {
+            if (!canApprovePurges()) {
+                showToast("Only the designated purge approver account can approve deletions.", "error");
+                return;
+            }
+            const token = localStorage.getItem('supabaseToken');
+            if (!token) return;
+
+            try {
+                const delPlayerRes = await fetch(`${PROJECT_URL}/rest/v1/PlayerList?GUID=eq.${encodeURIComponent(guid)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`,
+                        'Prefer': 'return=representation'
+                    }
+                });
+
+                if (!delPlayerRes.ok) {
+                    showToast("Failed to delete player from PlayerList. Check permissions.", "error");
+                    return;
+                }
+
+                const queueFilter = (itemId !== null && itemId !== 'null')
+                    ? `id=eq.${encodeURIComponent(itemId)}`
+                    : `GUID=eq.${encodeURIComponent(guid)}`;
+
+                await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted?${queueFilter}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`,
+                        'Prefer': 'return=representation'
+                    }
+                });
+
+                const currentManageGuid = processGuid(document.getElementById('manageGuid').value.trim());
+                if (currentManageGuid === guid) {
+                    document.getElementById('manageGuid').value = "";
+                    document.getElementById('updateFields').style.display = 'none';
+                    document.getElementById('hashPreviewGuid').style.display = 'none';
+                }
+
+                removeLocalPlayerAndRebuild(guid);
+                await loadPendingDeletions();
+                showToast("Deletion approved. Player permanently removed from database.", "success");
+            } catch (error) {
+                showToast("Network error while approving deletion.", "error");
+            }
+        }
+
+        async function rejectDeletion(itemId, guid) {
+            if (!canApprovePurges()) {
+                showToast("Only the designated purge approver account can reject deletions.", "error");
+                return;
+            }
+            const token = localStorage.getItem('supabaseToken');
+            if (!token) return;
+
+            try {
+                const delPlayerRes = await fetch(`${PROJECT_URL}/rest/v1/PlayerList?GUID=eq.${encodeURIComponent(guid)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`,
+                        'Prefer': 'return=representation'
+                    }
+                });
+
+                if (!delPlayerRes.ok) {
+                    showToast("Failed to delete player from PlayerList. Check permissions.", "error");
+                    return;
+                }
+
+                const queueFilter = (itemId !== null && itemId !== 'null')
+                    ? `id=eq.${encodeURIComponent(itemId)}`
+                    : `GUID=eq.${encodeURIComponent(guid)}`;
+
+                await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted?${queueFilter}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`,
+                        'Prefer': 'return=representation'
+                    }
+                });
+
+                const currentManageGuid = processGuid(document.getElementById('manageGuid').value.trim());
+                if (currentManageGuid === guid) {
+                    document.getElementById('manageGuid').value = "";
+                    document.getElementById('updateFields').style.display = 'none';
+                    document.getElementById('hashPreviewGuid').style.display = 'none';
+                }
+
+                removeLocalPlayerAndRebuild(guid);
+                await loadPendingDeletions();
+                showToast("Deletion approved. Player permanently removed from database.", "success");
+            } catch (error) {
+                showToast("Network error while approving deletion.", "error");
+            }
+        }
+
+        async function rejectDeletion(itemId, guid) {
+            const token = localStorage.getItem('supabaseToken');
+            if (!token) return;
+
+            try {
+                const queueFilter = (itemId !== null && itemId !== 'null')
+                    ? `id=eq.${encodeURIComponent(itemId)}`
+                    : `GUID=eq.${encodeURIComponent(guid)}`;
+
+                const response = await fetch(`${PROJECT_URL}/rest/v1/ToBeDeleted?${queueFilter}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': PUBLIC_ANON_KEY,
+                        'Authorization': `Bearer ${token}`,
+                        'Prefer': 'return=representation'
+                    }
+                });
+
+                if (response.ok) {
+                    await loadPendingDeletions();
+                    showToast("Deletion request canceled. Player remains in database.", "info");
+                } else {
+                    showToast("Failed to remove item from deletion queue.", "error");
+                }
+            } catch (error) {
+                showToast("Network error while canceling deletion.", "error");
+            }
+        }
+
+        // Check authentication on load and initialize data
         const token = localStorage.getItem('supabaseToken');
         if (token) {
             document.getElementById('navManagement').style.display = 'inline-flex';
-            document.getElementById('navAdminSettings').style.display = 'inline-flex';
             document.getElementById('navAdminLogin').style.display = 'none';
+            setAdminSearchAccess(true);
+            checkAuth('managementView');
+        } else {
+            setAdminSearchAccess(false);
         }
-        
-        // Initialize Engine
+
         loadPlayers();
     </script>
 </body>
